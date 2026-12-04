@@ -1,5 +1,6 @@
 ---
 import Home from '../components/Home'
+import SiteFooter from '../components/SiteFooter.astro'
 import '../styles/global.css'
 
 const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://stew.llll-ll.com'
@@ -90,5 +91,6 @@ const jsonLd = {
   </head>
   <body>
     <Home client:load />
+    <SiteFooter />
   </body>
 </html>

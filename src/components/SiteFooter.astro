@@ -1,0 +1,27 @@
+---
+// ビルド日（JST, UTC+9）。ビルド時に1度だけ決まり、同日の複数ビルドは同じ表記。
+const buildDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10)
+---
+
+<footer class="site-footer atelier-bg px-5 pb-2 pt-5">
+  <div class="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 text-xs text-ivory-mute">
+    <span id="visit-counter" hidden><span id="visit-count"></span> views</span>
+    <span id="build-version" class="ml-auto">v{buildDate}</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer > div {
+    opacity: 0.6;
+    font-variant-numeric: tabular-nums;
+  }
+  /* hidden 属性と display の優先度衝突を避ける */
+  #visit-counter[hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  import { showVisitCounter } from '../lib/visit-counter'
+  showVisitCounter()
+</script>
