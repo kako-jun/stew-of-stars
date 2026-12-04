@@ -136,6 +136,12 @@ describe('selectRadiusCandidate（半径候補の選択）', () => {
     expect(chosen).toEqual({ radius: 208, minDist: 104.02 })
   })
 
+  it('N-1: 候補が空の場合は Error を投げる', () => {
+    expect(() => selectRadiusCandidate([])).toThrowError(
+      new Error('selectRadiusCandidate: candidates が空です')
+    )
+  })
+
   it('S-09: 境界値そのものでは、minDist 97 では打ち切らず 98 で打ち切る（>= 判定）', () => {
     const chosen98 = selectRadiusCandidate([
       { radius: 238, minDist: 97 },

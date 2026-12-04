@@ -62,6 +62,23 @@ describe('handleRadarChartClick（レーダーのクリック通知）', () => {
     expect(fallback).toHaveBeenCalledWith('水')
   })
 
+  it('N-2: activePayload に element が無い場合は data.element へフォールバックする', () => {
+    const onElementClick = vi.fn()
+    // recharts のクリックデータ: activePayload[0].payload は元の頂点データだが、
+    // ここでは element を欠いた形で渡る混合ケースを固定する
+    handleRadarChartClick(
+      {
+        activePayload: [
+          { name: 'count', value: 3, dataKey: 'count', payload: { count: 3, fullMark: 3 } },
+        ],
+        element: '金',
+      },
+      onElementClick
+    )
+    expect(onElementClick).toHaveBeenCalledTimes(1)
+    expect(onElementClick).toHaveBeenCalledWith('金')
+  })
+
   it('R-10: payload のないクリックでは何も起きず、例外も出ない', () => {
     const onElementClick = vi.fn()
     expect(() => handleRadarChartClick(null, onElementClick)).not.toThrow()
