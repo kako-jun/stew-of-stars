@@ -61,7 +61,9 @@ export default function StarChart({ fourPillars }: StarChartProps) {
   // 方位は絶対に崩さない（十二支の方位が星図の真実だから）。
   // その代わり、軌道半径の候補を外→内へ試し、すでに置いた星と
   // もっとも離れられる半径を選ぶ。同じ地支の重なりや、隣り合う
-  // 方位への密集があっても、星同士が重ならず「意図ある配置」に読める。
+  // 方位への密集があっても、できるだけ離して「意図ある配置」に読めるようにする。
+  // ただし同じ地支が3つ以上ある命式では、メダル同士が近接したり
+  // 重なったりする場合がある。
   const RADIUS_CANDIDATES = [238, 208, 178, 150]
   const placed: { x: number; y: number }[] = []
   const stars = pillars.map((p, i) => {
