@@ -332,7 +332,7 @@ export default function ResultDisplay({ birthData, fourPillars, onReset }: Resul
           </ChapterHeading>
 
           <div className="panel-night relative mx-auto max-w-3xl px-6 py-7 sm:px-10 sm:py-9">
-            <FrameCorners tone="night" />
+            <FrameCorners />
             <div className="letter-lines px-1 sm:px-3">
               <div className="flex items-baseline justify-between gap-4">
                 <p className="font-mincho text-base font-bold tracking-[0.14em] text-ivory">

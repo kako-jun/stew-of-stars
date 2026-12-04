@@ -126,8 +126,8 @@ export function OrnamentDivider({ className = '' }: { className?: string }) {
 }
 
 /** パネルの四隅に小さな星を置く装飾 */
-export function FrameCorners({ tone = 'night' }: { tone?: 'night' | 'ivory' }) {
-  const c = tone === 'ivory' ? 'text-gold' : 'text-gold-bright'
+export function FrameCorners() {
+  const c = 'text-gold-bright'
   const base = 'pointer-events-none absolute h-3 w-3'
   return (
     <span aria-hidden="true">
@@ -136,27 +136,6 @@ export function FrameCorners({ tone = 'night' }: { tone?: 'night' | 'ivory' }) {
       <Star4 className={`${base} ${c} bottom-2 left-2`} />
       <Star4 className={`${base} ${c} bottom-2 right-2`} />
     </span>
-  )
-}
-
-/** セクション見出し（No.＋英字ラベル＋和文見出し）v4: 夜空地専用 */
-export function SectionHeading({
-  no,
-  en,
-  children,
-}: {
-  no: string
-  en: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className="mb-6 text-center">
-      <p className="font-display text-[11px] font-semibold tracking-[0.42em] text-gold-bright">
-        No.{no} — {en}
-      </p>
-      <h2 className="mt-2 font-mincho text-3xl font-bold tracking-wide text-ivory">{children}</h2>
-      <OrnamentDivider className="mx-auto mt-4 max-w-xs" />
-    </div>
   )
 }
 
@@ -234,17 +213,5 @@ export function CheckIcon({ className = '' }: IconProps) {
     >
       <path d="M4.5 12.5 9.8 17.8 19.5 6.5" />
     </svg>
-  )
-}
-
-/** 電球ではなく「ひらめき」を星で表すヒントアイコン */
-export function HintStar({ className = '' }: IconProps) {
-  return (
-    <span
-      className={`relative inline-flex items-center justify-center ${className}`}
-      aria-hidden="true"
-    >
-      <Star4 className="h-full w-full" />
-    </span>
   )
 }

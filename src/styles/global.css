@@ -46,15 +46,6 @@ body {
   background-attachment: fixed;
 }
 
-/* 夜カード：二重フレームを持たない簡素な濃色カード（柱カード等の小物用） */
-.panel-card {
-  background: linear-gradient(180deg, rgba(42, 34, 96, 0.66) 0%, rgba(20, 17, 47, 0.88) 100%);
-  color: var(--ivory);
-  border: 1px solid rgba(201, 169, 79, 0.42);
-  box-shadow: 0 18px 44px -18px rgba(5, 3, 18, 0.8);
-  backdrop-filter: blur(3px);
-}
-
 /* 枠なしバンド：上下の金ヘアラインだけで区切る帯状セクション */
 .band-night {
   background: linear-gradient(180deg, rgba(13, 11, 38, 0.34) 0%, rgba(13, 11, 38, 0.55) 100%);
@@ -93,17 +84,6 @@ body {
  */
 .veil-night {
   background: linear-gradient(180deg, rgba(30, 25, 72, 0.5) 0%, rgba(16, 13, 40, 0.62) 100%);
-}
-
-/* v6：日柱の星と中心を結ぶ線。金の破線がゆっくり流れて「結ばれている」ことを示す */
-@keyframes spoke-flow {
-  to {
-    stroke-dashoffset: -28;
-  }
-}
-.spoke-flow {
-  stroke-dasharray: 7 7;
-  animation: spoke-flow 2.6s linear infinite;
 }
 
 /* v6：日柱の星のまわりに広がる金の波紋 */
@@ -178,20 +158,6 @@ ruby rt {
   animation: twinkle 2.8s ease-in-out infinite;
   transform-origin: center;
   transform-box: fill-box;
-}
-
-/* ゆらゆら浮かぶ */
-@keyframes float-y {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-.float-y {
-  animation: float-y 5s ease-in-out infinite;
 }
 
 /* 湯気：立ちのぼって消える */
@@ -435,7 +401,6 @@ ruby rt {
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .twinkle,
-  .float-y,
   .steam,
   .bubble,
   .spin-slow,
@@ -443,7 +408,6 @@ ruby rt {
   .chart-fade,
   .chart-star,
   .center-in,
-  .spoke-flow,
   .pulse-ring {
     animation: none;
     opacity: 1;
