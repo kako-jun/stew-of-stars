@@ -412,6 +412,27 @@ ruby rt {
     animation: none;
     opacity: 1;
   }
+  /*
+   * 一過性の演出は animation: none だけだとアニメーション前の素の姿で
+   * 固まって残る（落下チップは鍋の上に浮いたまま、波紋は水面に貼り付く）。
+   * 動きそのものが意味を持つ演出は、丸ごと隠す。
+   * 既存の reduced 指定が opacity で見え方を決めている流儀に合わせ、
+   * display / visibility ではなく opacity: 0 で隠す。
+   */
+  .chip-fall,
+  .ripple-ring {
+    animation: none;
+    opacity: 0;
+  }
+  /* 完成時の星は完成画面の構成の一部なので、消さず静止した星として残す */
+  .star-burst {
+    animation: none;
+    opacity: 1;
+  }
+  /* ボタンのシーンは hover でのみ流れる帯なので、その animation だけ止める */
+  .btn-sheen:hover::after {
+    animation: none;
+  }
   .chart-draw {
     animation: none;
     stroke-dashoffset: 0;
