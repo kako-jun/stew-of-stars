@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://stew-of-stars.llll-ll.com/sitemap-index.xml
+Sitemap: https://stew.llll-ll.com/sitemap-index.xml
