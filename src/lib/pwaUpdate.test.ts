@@ -92,6 +92,17 @@ describe('hasFilledFormInput（N-5）', () => {
     form.remove()
   })
 
+  it('フォーム内の select に値が選ばれていれば true、未選択（空値）なら false', () => {
+    const form = document.createElement('form')
+    form.innerHTML =
+      '<select><option value="">選択してください</option><option value="am">午前</option></select>'
+    document.body.appendChild(form)
+    expect(hasFilledFormInput()).toBe(false)
+    ;(form.querySelector('select') as HTMLSelectElement).value = 'am'
+    expect(hasFilledFormInput()).toBe(true)
+    form.remove()
+  })
+
   it('フォーム外の input や checkbox の値は数えない', () => {
     const outside = document.createElement('input')
     outside.value = '1990'

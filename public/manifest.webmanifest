@@ -10,6 +10,7 @@
   "id": "/",
   "lang": "ja",
   "name": "Stew of Stars | 四柱推命で運命を占う",
+  "related_applications": [{ "platform": "webapp", "url": "/manifest.webmanifest", "id": "/" }],
   "scope": "/",
   "short_name": "Stew of Stars",
   "start_url": "/",

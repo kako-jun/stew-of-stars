@@ -51,16 +51,19 @@ export function isEditingElement(el: Element | null): boolean {
 }
 
 /**
- * フォーム内の text 系 input / textarea に未送信の値が残っているか。
+ * フォーム内の text 系 input / textarea / select に未送信の値が残っているか。
  * isEditingElement はフォーカス中の要素しか見ないため、入力を終えてフォーカスを
  * 外しただけの状態（値は React state 側にしか無く、reload で消える）を取りこぼす。
  * その保護として「値が入っている」こと自体も入力中とみなす（N-5）。
+ * select は isEditingElement がフォーカス中を入力中とみなすのと揃え、値が選ばれて
+ * いれば数える。
  */
 export function hasFilledFormInput(root: ParentNode = document): boolean {
-  const fields = root.querySelectorAll('form input, form textarea')
+  const fields = root.querySelectorAll('form input, form textarea, form select')
   for (const field of fields) {
     if (!isEditingElement(field)) continue
-    if ((field as HTMLInputElement | HTMLTextAreaElement).value !== '') return true
+    if ((field as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement).value !== '')
+      return true
   }
   return false
 }

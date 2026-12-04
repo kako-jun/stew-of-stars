@@ -25,6 +25,8 @@ interface WebAppManifest {
   start_url: string
   scope: string
   icons: Array<{ src: string; sizes: string; type: string; purpose?: string }>
+  related_applications?: Array<{ platform: string; url: string; id?: string }>
+  prefer_related_applications?: boolean
 }
 
 const manifest = JSON.parse(
@@ -42,6 +44,16 @@ describe('manifest.webmanifest', () => {
     expect(manifest.theme_color).toBe('#1D135B')
     // 地色は夜空側の最暗色（global.css の --night-950）
     expect(manifest.background_color).toBe('#0D0B26')
+  })
+
+  it('related_applications に自分自身（webapp）を宣言し、getInstalledRelatedApps で検出可能にしている（S-3）', () => {
+    // Chrome は manifest に宣言されたアプリしか返さないため、この自己宣言が無いと
+    // install.ts の getInstalledRelatedApps 補完が本番で一切発火しない
+    expect(manifest.related_applications).toEqual([
+      { platform: 'webapp', url: '/manifest.webmanifest', id: '/' },
+    ])
+    // ストア版への誘導ではないので prefer_related_applications は付けない
+    expect(manifest.prefer_related_applications).not.toBe(true)
   })
 
   it('アイコンは #14 の実ファイルを 192 / 512 で参照している', () => {
