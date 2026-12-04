@@ -69,7 +69,9 @@ export default function ShareButtons({ birthData }: ShareButtonsProps) {
           >
             <ShareIcon className="h-5 w-5 text-gold-bright" />
             シェアする
-            <span className="text-xs font-medium text-ivory-mute">X / Instagram / Facebook など</span>
+            <span className="text-xs font-medium text-ivory-mute">
+              X / Instagram / Facebook など
+            </span>
           </button>
         )}
 

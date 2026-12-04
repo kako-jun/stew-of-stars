@@ -77,7 +77,10 @@ export default function Home() {
     <main className="atelier-bg flex min-h-screen flex-col justify-center px-5 py-10">
       <div className="mx-auto w-full max-w-3xl">
         {/* 工房の看板 */}
-        <div className="reveal flex items-center justify-center gap-3 text-gold-bright" style={{ animationDelay: '0.05s' }}>
+        <div
+          className="reveal flex items-center justify-center gap-3 text-gold-bright"
+          style={{ animationDelay: '0.05s' }}
+        >
           <span className="hairline-gold w-10 sm:w-16" />
           <Crescent className="h-4 w-4" />
           <p className="font-display text-[11px] font-semibold tracking-[0.5em] sm:text-xs">
@@ -88,9 +91,15 @@ export default function Home() {
         </div>
 
         {/* 星図盤の円：結果で開く星図と対になる「扉」のモチーフ */}
-        <div className="reveal relative mx-auto mt-9 h-52 w-52 sm:h-60 sm:w-60" style={{ animationDelay: '0.15s' }}>
+        <div
+          className="reveal relative mx-auto mt-9 h-52 w-52 sm:h-60 sm:w-60"
+          style={{ animationDelay: '0.15s' }}
+        >
           {/* 軌道リングと、ゆっくり周回する星 */}
-          <div className="absolute -inset-4 rounded-full border border-gold-line/40" aria-hidden="true" />
+          <div
+            className="absolute -inset-4 rounded-full border border-gold-line/40"
+            aria-hidden="true"
+          />
           <div className="spin-slower absolute -inset-4" aria-hidden="true">
             <Star4 className="absolute -top-[7px] left-1/2 h-3.5 w-3.5 -translate-x-1/2 text-gold-bright" />
             <Star4 className="absolute -bottom-[5px] left-1/2 h-2.5 w-2.5 -translate-x-1/2 text-gold-bright opacity-70" />
@@ -122,7 +131,11 @@ export default function Home() {
         {/* タイトル */}
         <div className="reveal mt-11 text-center" style={{ animationDelay: '0.25s' }}>
           <h1 className="font-display text-4xl font-bold leading-tight tracking-[0.14em] text-ivory sm:text-5xl">
-            STEW <span className="font-serif-en font-medium normal-case italic tracking-normal text-gold-bright">of</span> STARS
+            STEW{' '}
+            <span className="font-serif-en font-medium normal-case italic tracking-normal text-gold-bright">
+              of
+            </span>{' '}
+            STARS
           </h1>
           <p className="on-night mt-3 font-mincho text-xl font-bold tracking-[0.2em] text-ivory sm:text-2xl">
             星のシチューで占う{' '}
@@ -131,8 +144,8 @@ export default function Home() {
             </ruby>
           </p>
           <p className="mx-auto mt-5 max-w-xl leading-loose text-ivory">
-            うまれた日には、あなたの星のレシピが かくれています。
-            星屑工房が ことこと煮込んで、あなたの星図を描きます。
+            うまれた日には、あなたの星のレシピが かくれています。 星屑工房が
+            ことこと煮込んで、あなたの星図を描きます。
           </p>
           <p className="mt-2.5 font-serif-en text-base italic text-ivory-mute">
             Your fate, slow-cooked in the stars.

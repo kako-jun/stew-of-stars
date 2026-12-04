@@ -124,7 +124,10 @@ export default function BirthDateForm({ onSubmit }: BirthDateFormProps) {
 
   return (
     // v6：フォームも二重フレームのパネルをやめ、上下の金ヘアラインで区切る帯にした
-    <form onSubmit={handleSubmit} className="band-night on-night relative mx-auto w-full max-w-2xl px-6 py-8 sm:px-10">
+    <form
+      onSubmit={handleSubmit}
+      className="band-night on-night relative mx-auto w-full max-w-2xl px-6 py-8 sm:px-10"
+    >
       <div className="text-center">
         <p className="font-display text-[10px] font-semibold tracking-[0.42em] text-gold-bright">
           YOUR STAR CHART
@@ -186,7 +189,9 @@ export default function BirthDateForm({ onSubmit }: BirthDateFormProps) {
         className="btn-sheen mt-8 flex w-full items-center justify-center gap-3 border border-gold-bright/70 bg-night-700 px-6 py-4 text-ivory shadow-[0_16px_34px_-12px_rgba(5,3,18,0.8)] transition-all hover:bg-night-800 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-night-700"
       >
         <Star4 className="h-4 w-4 text-gold-bright" />
-        <span className="font-mincho text-lg font-bold tracking-[0.18em]">星のシチューを煮込む</span>
+        <span className="font-mincho text-lg font-bold tracking-[0.18em]">
+          星のシチューを煮込む
+        </span>
         <span className="font-display text-[10px] font-semibold tracking-[0.3em] text-gold-bright">
           START
         </span>

@@ -26,7 +26,10 @@ interface ElementRadarChartProps {
  * 頂点には実数を必ず併記し、左の分布バー（8 を上限とする絶対表示）と
  * 数値の役割を分担させる。軸の数字も実数のまま表示する。
  */
-export default function ElementRadarChart({ elementCounts, onElementClick }: ElementRadarChartProps) {
+export default function ElementRadarChart({
+  elementCounts,
+  onElementClick,
+}: ElementRadarChartProps) {
   const maxCount = Math.max(1, ...Object.values(elementCounts))
   const radiusTicks = Array.from({ length: maxCount + 1 }, (_, i) => i)
 
@@ -146,9 +149,7 @@ export default function ElementRadarChart({ elementCounts, onElementClick }: Ele
             />
             <span className="font-mincho font-bold">
               {el}
-              <span className="ml-1 text-xs font-medium text-ivory-mute">
-                {elementCounts[el]}
-              </span>
+              <span className="ml-1 text-xs font-medium text-ivory-mute">{elementCounts[el]}</span>
             </span>
           </button>
         ))}

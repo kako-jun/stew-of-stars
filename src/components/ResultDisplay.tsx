@@ -8,13 +8,7 @@ import ElementRadarChart from './ElementRadarChart'
 import ShareButtons from './ShareButtons'
 import ElementDetailModal from './ElementDetailModal'
 import StarChart from './StarChart'
-import {
-  ElementIcon,
-  ELEMENT_THEME,
-  FrameCorners,
-  OrnamentDivider,
-  Star4,
-} from './icons'
+import { ElementIcon, ELEMENT_THEME, FrameCorners, OrnamentDivider, Star4 } from './icons'
 
 interface ResultDisplayProps {
   birthData: BirthData
@@ -173,9 +167,15 @@ export default function ResultDisplay({ birthData, fourPillars, onReset }: Resul
         </section>
 
         {/* 第一章：あなたの星（日干の本質） */}
-        <section className="band-night reveal relative mt-12 px-6 py-7 sm:px-10" style={{ animationDelay: '0.1s' }}>
+        <section
+          className="band-night reveal relative mt-12 px-6 py-7 sm:px-10"
+          style={{ animationDelay: '0.1s' }}
+        >
           <ChapterHeading chapter="第一章" en="CHAPTER ONE — YOUR STAR">
-            あなたの<ruby>星<rt>ほし</rt></ruby>
+            あなたの
+            <ruby>
+              星<rt>ほし</rt>
+            </ruby>
           </ChapterHeading>
 
           <div className="flex flex-col gap-7 sm:flex-row sm:items-start">
@@ -186,7 +186,10 @@ export default function ResultDisplay({ birthData, fourPillars, onReset }: Resul
               >
                 <ElementIcon element={personality.dayStem.element} className="h-12 w-12" />
               </span>
-              <p className="font-display text-[10px] font-semibold tracking-[0.34em]" style={{ color: dayTheme.color }}>
+              <p
+                className="font-display text-[10px] font-semibold tracking-[0.34em]"
+                style={{ color: dayTheme.color }}
+              >
                 {dayTheme.en} — {personality.dayStem.stem}
               </p>
             </div>
@@ -213,7 +216,10 @@ export default function ResultDisplay({ birthData, fourPillars, onReset }: Resul
 
         {/* 第二章：星のめぐり（五行バランス）
             v6：二重フレームのパネルをやめ、面の濃淡（ベール）だけで区切る */}
-        <section className="veil-night reveal relative mt-10 px-6 py-7 sm:px-9" style={{ animationDelay: '0.1s' }}>
+        <section
+          className="veil-night reveal relative mt-10 px-6 py-7 sm:px-9"
+          style={{ animationDelay: '0.1s' }}
+        >
           <ChapterHeading chapter="第二章" en="CHAPTER TWO — THE FIVE ELEMENTS">
             <ruby>
               星<rt>ほし</rt>
@@ -255,7 +261,10 @@ export default function ResultDisplay({ birthData, fourPillars, onReset }: Resul
                       <ElementIcon element={element} className="h-6 w-6" />
                     </span>
                     <span className="w-16 shrink-0">
-                      <span className="font-mincho text-2xl font-bold leading-none" style={{ color: theme.color }}>
+                      <span
+                        className="font-mincho text-2xl font-bold leading-none"
+                        style={{ color: theme.color }}
+                      >
                         {element}
                       </span>
                       <span className="mt-0.5 block font-display text-[9px] font-semibold tracking-[0.28em] text-ivory-mute">
@@ -275,7 +284,9 @@ export default function ResultDisplay({ birthData, fourPillars, onReset }: Resul
                     </span>
                     <span className="w-10 shrink-0 text-right font-display text-2xl font-bold text-ivory">
                       {count}
-                      <span className="ml-0.5 align-middle text-xs font-semibold text-ivory-mute">こ</span>
+                      <span className="ml-0.5 align-middle text-xs font-semibold text-ivory-mute">
+                        こ
+                      </span>
                     </span>
                   </button>
                 )
@@ -283,7 +294,10 @@ export default function ResultDisplay({ birthData, fourPillars, onReset }: Resul
             </div>
             {/* 右：レーダーチャート */}
             <div className="border-t border-gold-line/25 pt-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-              <ElementRadarChart elementCounts={elementCounts} onElementClick={handleElementClick} />
+              <ElementRadarChart
+                elementCounts={elementCounts}
+                onElementClick={handleElementClick}
+              />
             </div>
           </div>
         </section>
@@ -291,7 +305,10 @@ export default function ResultDisplay({ birthData, fourPillars, onReset }: Resul
         {/* 第三章：工房からの手紙（総合アドバイス） */}
         <section className="reveal mt-12" style={{ animationDelay: '0.1s' }}>
           <ChapterHeading chapter="第三章" en="CHAPTER THREE — A LETTER">
-            工房からの<ruby>手紙<rt>てがみ</rt></ruby>
+            工房からの
+            <ruby>
+              手紙<rt>てがみ</rt>
+            </ruby>
           </ChapterHeading>
 
           <div className="panel-night relative mx-auto max-w-3xl px-6 py-7 sm:px-10 sm:py-9">
@@ -308,7 +325,10 @@ export default function ResultDisplay({ birthData, fourPillars, onReset }: Resul
                   .split(/\n{2,}/)
                   .filter((para) => para.trim().length > 0)
                   .map((para, i) => (
-                    <p key={i} className="on-night text-base leading-loose text-ivory sm:text-lg sm:leading-loose">
+                    <p
+                      key={i}
+                      className="on-night text-base leading-loose text-ivory sm:text-lg sm:leading-loose"
+                    >
                       {para}
                     </p>
                   ))}

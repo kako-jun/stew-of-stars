@@ -66,7 +66,11 @@ export default function StarChart({ fourPillars }: StarChartProps) {
   const placed: { x: number; y: number }[] = []
   const stars = pillars.map((p, i) => {
     const angle = BRANCH_ANGLE[p.sb.branch]
-    let chosen = { radius: RADIUS_CANDIDATES[0], ...polar(RADIUS_CANDIDATES[0], angle), minDist: -1 }
+    let chosen = {
+      radius: RADIUS_CANDIDATES[0],
+      ...polar(RADIUS_CANDIDATES[0], angle),
+      minDist: -1,
+    }
     for (const radius of RADIUS_CANDIDATES) {
       const pos = polar(radius, angle)
       const minDist = placed.length
@@ -263,11 +267,7 @@ export default function StarChart({ fourPillars }: StarChartProps) {
           const stemTheme = ELEMENT_THEME[s.stemElement]
           const branchTheme = ELEMENT_THEME[s.branchElement]
           return (
-            <g
-              key={s.key}
-              className="chart-star"
-              style={{ animationDelay: `${s.delay}s` }}
-            >
+            <g key={s.key} className="chart-star" style={{ animationDelay: `${s.delay}s` }}>
               {s.key === 'day' && (
                 <>
                   {/* 日柱の星：中心のあなたと対であることを示す、金の波紋と印の星 */}
@@ -286,7 +286,14 @@ export default function StarChart({ fourPillars }: StarChartProps) {
                   />
                 </>
               )}
-              <circle cx={s.x} cy={s.y} r={38} fill="#14112F" stroke={branchTheme.color} strokeWidth="2" />
+              <circle
+                cx={s.x}
+                cy={s.y}
+                r={38}
+                fill="#14112F"
+                stroke={branchTheme.color}
+                strokeWidth="2"
+              />
               <circle
                 cx={s.x}
                 cy={s.y}
@@ -348,7 +355,14 @@ export default function StarChart({ fourPillars }: StarChartProps) {
 
         {/* 中心：日干＝あなた */}
         <g className="center-in" style={{ animationDelay: '1.15s' }}>
-          <circle cx={CX} cy={CY} r={102} fill="url(#chartCenter)" stroke="#C9A94F" strokeWidth="1.4" />
+          <circle
+            cx={CX}
+            cy={CY}
+            r={102}
+            fill="url(#chartCenter)"
+            stroke="#C9A94F"
+            strokeWidth="1.4"
+          />
           <circle
             cx={CX}
             cy={CY}

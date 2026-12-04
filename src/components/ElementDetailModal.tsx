@@ -71,7 +71,10 @@ export default function ElementDetailModal({ isOpen, onClose, balance }: Element
               <ElementIcon element={balance.element} className="h-9 w-9" />
             </span>
             <div>
-              <p className="font-display text-[10px] font-semibold tracking-[0.34em]" style={{ color: theme.color }}>
+              <p
+                className="font-display text-[10px] font-semibold tracking-[0.34em]"
+                style={{ color: theme.color }}
+              >
                 {theme.en}
               </p>
               <h2 className="font-mincho text-4xl font-bold leading-tight text-ivory">
@@ -103,7 +106,9 @@ export default function ElementDetailModal({ isOpen, onClose, balance }: Element
 
         {/* ステータスバッジ */}
         <div className="mb-5 flex items-center gap-3">
-          <span className={`inline-block px-4 py-1.5 text-sm font-bold tracking-[0.14em] ${statusColor}`}>
+          <span
+            className={`inline-block px-4 py-1.5 text-sm font-bold tracking-[0.14em] ${statusColor}`}
+          >
             {statusLabel}
           </span>
           <span className="hairline-gold flex-1" />

@@ -17,7 +17,26 @@ interface Chip {
 }
 
 /** 落とす具材：干支の漢字と五行の漢字（絵文字は使わない） */
-const INGREDIENTS = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥', '木', '火', '土', '金', '水', '星']
+const INGREDIENTS = [
+  '子',
+  '丑',
+  '寅',
+  '卯',
+  '辰',
+  '巳',
+  '午',
+  '未',
+  '申',
+  '酉',
+  '戌',
+  '亥',
+  '木',
+  '火',
+  '土',
+  '金',
+  '水',
+  '星',
+]
 
 /** 背景の瞬く星（座標は viewBox 640x470 基準） */
 const STARS: { x: number; y: number; s: number; d: number }[] = [
@@ -91,7 +110,10 @@ export default function StewAnimation({ onComplete }: StewAnimationProps) {
       <p className="reveal font-display text-[11px] font-semibold tracking-[0.5em] text-gold-bright">
         NOW COOKING
       </p>
-      <h2 className="on-night reveal mt-3 font-mincho text-2xl font-bold tracking-[0.2em] text-ivory" style={{ animationDelay: '0.1s' }}>
+      <h2
+        className="on-night reveal mt-3 font-mincho text-2xl font-bold tracking-[0.2em] text-ivory"
+        style={{ animationDelay: '0.1s' }}
+      >
         星屑工房の
         <ruby>
           煮込<rt>にこ</rt>
@@ -101,7 +123,12 @@ export default function StewAnimation({ onComplete }: StewAnimationProps) {
 
       {/* シーン */}
       <div className="reveal relative mt-2 w-[min(560px,94vw)]" style={{ animationDelay: '0.2s' }}>
-        <svg viewBox="0 0 640 470" className="block w-full" role="img" aria-label="星屑シチューを煮込む鍋のイラスト">
+        <svg
+          viewBox="0 0 640 470"
+          className="block w-full"
+          role="img"
+          aria-label="星屑シチューを煮込む鍋のイラスト"
+        >
           <defs>
             <linearGradient id="potBody" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#C98A4B" />
@@ -138,18 +165,56 @@ export default function StewAnimation({ onComplete }: StewAnimationProps) {
           {/* 軌道リング（煮込み中だけゆっくり回る） */}
           {phase !== 'falling' && (
             <g className="spin-slow" opacity={0.75}>
-              <circle cx="320" cy="330" r="196" fill="none" stroke="#C9A94F" strokeWidth="1" strokeDasharray="2 9" />
-              <path d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z" fill="#E9C767" transform="translate(320 134)" />
-              <path d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z" fill="#E9C767" transform="translate(124 330) scale(0.7)" />
-              <path d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z" fill="#E9C767" transform="translate(516 330) scale(0.7)" />
+              <circle
+                cx="320"
+                cy="330"
+                r="196"
+                fill="none"
+                stroke="#C9A94F"
+                strokeWidth="1"
+                strokeDasharray="2 9"
+              />
+              <path
+                d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z"
+                fill="#E9C767"
+                transform="translate(320 134)"
+              />
+              <path
+                d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z"
+                fill="#E9C767"
+                transform="translate(124 330) scale(0.7)"
+              />
+              <path
+                d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z"
+                fill="#E9C767"
+                transform="translate(516 330) scale(0.7)"
+              />
             </g>
           )}
 
           {/* 湯気 */}
           <g filter="url(#softBlur)" stroke="#F5EFE0" fill="none" strokeLinecap="round">
-            <path className="steam" style={{ animationDelay: '0s' }} d="M272 268 C258 232 286 214 272 178 C262 152 276 132 286 116" strokeWidth="9" opacity="0" />
-            <path className="steam" style={{ animationDelay: '1.1s' }} d="M322 262 C308 224 338 206 324 168 C314 140 330 122 340 104" strokeWidth="11" opacity="0" />
-            <path className="steam" style={{ animationDelay: '2.2s' }} d="M372 268 C360 234 386 216 374 182 C364 154 378 136 388 120" strokeWidth="8" opacity="0" />
+            <path
+              className="steam"
+              style={{ animationDelay: '0s' }}
+              d="M272 268 C258 232 286 214 272 178 C262 152 276 132 286 116"
+              strokeWidth="9"
+              opacity="0"
+            />
+            <path
+              className="steam"
+              style={{ animationDelay: '1.1s' }}
+              d="M322 262 C308 224 338 206 324 168 C314 140 330 122 340 104"
+              strokeWidth="11"
+              opacity="0"
+            />
+            <path
+              className="steam"
+              style={{ animationDelay: '2.2s' }}
+              d="M372 268 C360 234 386 216 374 182 C364 154 378 136 388 120"
+              strokeWidth="8"
+              opacity="0"
+            />
           </g>
 
           {/* 鍋：脚 */}
@@ -157,19 +222,52 @@ export default function StewAnimation({ onComplete }: StewAnimationProps) {
           <rect x="382" y="428" width="20" height="18" rx="5" fill="#4A2F16" />
 
           {/* 鍋：取っ手 */}
-          <path d="M172 322 C126 320 122 356 170 360" fill="none" stroke="#8A5A2B" strokeWidth="11" strokeLinecap="round" />
-          <path d="M468 322 C514 320 518 356 470 360" fill="none" stroke="#8A5A2B" strokeWidth="11" strokeLinecap="round" />
+          <path
+            d="M172 322 C126 320 122 356 170 360"
+            fill="none"
+            stroke="#8A5A2B"
+            strokeWidth="11"
+            strokeLinecap="round"
+          />
+          <path
+            d="M468 322 C514 320 518 356 470 360"
+            fill="none"
+            stroke="#8A5A2B"
+            strokeWidth="11"
+            strokeLinecap="round"
+          />
 
           {/* 鍋：胴体 */}
-          <path d="M168 302 L472 302 C472 372 442 428 384 436 L256 436 C198 428 168 372 168 302 Z" fill="url(#potBody)" />
-          <path d="M168 302 L472 302 L472 326 C400 336 240 336 168 326 Z" fill="url(#goldBand)" opacity="0.95" />
+          <path
+            d="M168 302 L472 302 C472 372 442 428 384 436 L256 436 C198 428 168 372 168 302 Z"
+            fill="url(#potBody)"
+          />
+          <path
+            d="M168 302 L472 302 L472 326 C400 336 240 336 168 326 Z"
+            fill="url(#goldBand)"
+            opacity="0.95"
+          />
 
           {/* 鍋の紋：三日月と星 */}
           <g fill="#E9C767" opacity="0.92">
-            <path d="M336 356a26 26 0 1 1-18-44 21 21 0 0 0 18 44Z" transform="translate(-8 22) scale(0.92)" />
-            <path d="M0 -9 L2.3 -2.3 L9 0 L2.3 2.3 L0 9 L-2.3 2.3 L-9 0 L-2.3 -2.3 Z" transform="translate(356 372)" />
-            <path d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z" transform="translate(268 388) scale(0.8)" opacity="0.7" />
-            <path d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z" transform="translate(392 402) scale(0.8)" opacity="0.7" />
+            <path
+              d="M336 356a26 26 0 1 1-18-44 21 21 0 0 0 18 44Z"
+              transform="translate(-8 22) scale(0.92)"
+            />
+            <path
+              d="M0 -9 L2.3 -2.3 L9 0 L2.3 2.3 L0 9 L-2.3 2.3 L-9 0 L-2.3 -2.3 Z"
+              transform="translate(356 372)"
+            />
+            <path
+              d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z"
+              transform="translate(268 388) scale(0.8)"
+              opacity="0.7"
+            />
+            <path
+              d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z"
+              transform="translate(392 402) scale(0.8)"
+              opacity="0.7"
+            />
           </g>
 
           {/* シチューの表面 */}
@@ -179,21 +277,84 @@ export default function StewAnimation({ onComplete }: StewAnimationProps) {
           {/* 着水の波紋（落下フェーズ） */}
           {phase === 'falling' && (
             <g fill="none" stroke="#FFF3C4" strokeWidth="2">
-              <ellipse className="ripple-ring" style={{ animationDelay: '0s' }} cx="282" cy="298" rx="26" ry="6" />
-              <ellipse className="ripple-ring" style={{ animationDelay: '0.55s' }} cx="352" cy="300" rx="30" ry="7" />
-              <ellipse className="ripple-ring" style={{ animationDelay: '1.1s' }} cx="318" cy="296" rx="22" ry="5" />
+              <ellipse
+                className="ripple-ring"
+                style={{ animationDelay: '0s' }}
+                cx="282"
+                cy="298"
+                rx="26"
+                ry="6"
+              />
+              <ellipse
+                className="ripple-ring"
+                style={{ animationDelay: '0.55s' }}
+                cx="352"
+                cy="300"
+                rx="30"
+                ry="7"
+              />
+              <ellipse
+                className="ripple-ring"
+                style={{ animationDelay: '1.1s' }}
+                cx="318"
+                cy="296"
+                rx="22"
+                ry="5"
+              />
             </g>
           )}
 
           {/* 泡（煮込み・完成フェーズ） */}
           {phase !== 'falling' && (
             <g fill="#FFE9A8">
-              <circle className="bubble" style={{ animationDelay: '0s' }} cx="268" cy="297" r="7" opacity="0.9" />
-              <circle className="bubble" style={{ animationDelay: '0.5s' }} cx="308" cy="301" r="5" opacity="0.85" />
-              <circle className="bubble" style={{ animationDelay: '1s' }} cx="344" cy="296" r="8" opacity="0.9" />
-              <circle className="bubble" style={{ animationDelay: '1.5s' }} cx="376" cy="300" r="5" opacity="0.8" />
-              <circle className="bubble" style={{ animationDelay: '0.8s' }} cx="238" cy="300" r="4" opacity="0.75" />
-              <circle className="bubble" style={{ animationDelay: '1.9s' }} cx="402" cy="297" r="4" opacity="0.75" />
+              <circle
+                className="bubble"
+                style={{ animationDelay: '0s' }}
+                cx="268"
+                cy="297"
+                r="7"
+                opacity="0.9"
+              />
+              <circle
+                className="bubble"
+                style={{ animationDelay: '0.5s' }}
+                cx="308"
+                cy="301"
+                r="5"
+                opacity="0.85"
+              />
+              <circle
+                className="bubble"
+                style={{ animationDelay: '1s' }}
+                cx="344"
+                cy="296"
+                r="8"
+                opacity="0.9"
+              />
+              <circle
+                className="bubble"
+                style={{ animationDelay: '1.5s' }}
+                cx="376"
+                cy="300"
+                r="5"
+                opacity="0.8"
+              />
+              <circle
+                className="bubble"
+                style={{ animationDelay: '0.8s' }}
+                cx="238"
+                cy="300"
+                r="4"
+                opacity="0.75"
+              />
+              <circle
+                className="bubble"
+                style={{ animationDelay: '1.9s' }}
+                cx="402"
+                cy="297"
+                r="4"
+                opacity="0.75"
+              />
             </g>
           )}
 
@@ -262,7 +423,10 @@ export default function StewAnimation({ onComplete }: StewAnimationProps) {
       </div>
 
       {/* メッセージ */}
-      <div className="on-night reveal mt-6 min-h-[4.5rem] text-center" style={{ animationDelay: '0.4s' }}>
+      <div
+        className="on-night reveal mt-6 min-h-[4.5rem] text-center"
+        style={{ animationDelay: '0.4s' }}
+      >
         {phase === 'falling' && (
           <p className="text-lg font-medium leading-relaxed text-ivory">
             星と
@@ -294,12 +458,16 @@ export default function StewAnimation({ onComplete }: StewAnimationProps) {
           </p>
         )}
         {phase === 'complete' && (
-          <p className="font-mincho text-2xl font-bold tracking-[0.2em] text-gold-bright">できあがりです</p>
+          <p className="font-mincho text-2xl font-bold tracking-[0.2em] text-gold-bright">
+            できあがりです
+          </p>
         )}
         <OrnamentDivider className="mx-auto mt-4 max-w-[220px]" />
         <p className="mt-3 flex items-center justify-center gap-2 font-serif-en text-base italic text-ivory-mute">
           <Crescent className="h-3.5 w-3.5 text-gold-bright" />
-          {phase === 'complete' ? 'Your stew of stars is ready' : 'Slow-cooking your fate in the stars'}
+          {phase === 'complete'
+            ? 'Your stew of stars is ready'
+            : 'Slow-cooking your fate in the stars'}
         </p>
       </div>
     </div>

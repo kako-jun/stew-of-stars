@@ -12,7 +12,13 @@ interface IconProps {
 /** 四芒星（星屑工房のシンボル） */
 export function Star4({ className = '', style }: IconProps) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      style={style}
+      aria-hidden="true"
+    >
       <path d="M12 1.5 L14.1 9.9 L22.5 12 L14.1 14.1 L12 22.5 L9.9 14.1 L1.5 12 L9.9 9.9 Z" />
     </svg>
   )
@@ -21,7 +27,13 @@ export function Star4({ className = '', style }: IconProps) {
 /** 三日月 */
 export function Crescent({ className = '', style }: IconProps) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} style={style} aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      style={style}
+      aria-hidden="true"
+    >
       <path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 0 0 10.8 10.8Z" />
     </svg>
   )
@@ -92,10 +104,7 @@ export function ElementIcon({
  * v4: 夜空地（#1E1948〜#2A2260）で 4.5:1 以上を実測済みの明るい色に刷新。
  * 最も明るい地 #2A2260 に対しても 木6.68 / 火6.07 / 土6.29 / 金10.40 / 水6.10。
  */
-export const ELEMENT_THEME: Record<
-  FiveElement,
-  { color: string; reading: string; en: string }
-> = {
+export const ELEMENT_THEME: Record<FiveElement, { color: string; reading: string; en: string }> = {
   木: { color: '#4FC97E', reading: 'もく', en: 'WOOD' },
   火: { color: '#FF8A66', reading: 'か', en: 'FIRE' },
   土: { color: '#D9A45B', reading: 'ど', en: 'EARTH' },
@@ -231,7 +240,10 @@ export function CheckIcon({ className = '' }: IconProps) {
 /** 電球ではなく「ひらめき」を星で表すヒントアイコン */
 export function HintStar({ className = '' }: IconProps) {
   return (
-    <span className={`relative inline-flex items-center justify-center ${className}`} aria-hidden="true">
+    <span
+      className={`relative inline-flex items-center justify-center ${className}`}
+      aria-hidden="true"
+    >
       <Star4 className="h-full w-full" />
     </span>
   )
