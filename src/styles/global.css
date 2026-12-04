@@ -116,6 +116,28 @@ body {
   height: 1px;
 }
 
+/* PWA 更新時の overlay（src/lib/pwaUpdate.ts が出す）。夜空側の濃色＋金の単線で、
+   ダイアログ（.dialog-night）と同じ流儀に揃える */
+.pwa-update-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(13, 11, 38, 0.88);
+  /* 表示中のタップを飲まない（タップで煮込みが始まったら、更新フロー側が overlay を外す） */
+  pointer-events: none;
+}
+.pwa-update-overlay-message {
+  background: linear-gradient(180deg, rgba(30, 25, 72, 0.97) 0%, rgba(16, 13, 40, 0.98) 100%);
+  color: var(--ivory);
+  border: 1px solid rgba(201, 169, 79, 0.65);
+  box-shadow: 0 24px 60px -18px rgba(5, 3, 18, 0.85);
+  padding: 1.25rem 2rem;
+  letter-spacing: 0.08em;
+}
+
 /* ふりがな：小さくなりすぎず、色は本文より一段落とす（コントラストは確保） */
 ruby rt {
   font-size: 0.52em;

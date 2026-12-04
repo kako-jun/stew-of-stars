@@ -184,11 +184,52 @@ reduced-motion 側の指定も必ずセットで書く。
 
 ## 画像アセット（v4 から継承＋アイコンを追加）
 
-| ファイル                      | 内容                                                           | サイズ             |
-| ----------------------------- | -------------------------------------------------------------- | ------------------ |
-| `public/images/bg-sky.webp`   | 水彩の星空（全面背景）                                         | 1920×1280 / 約94KB |
-| `public/images/hero-pot.webp` | 星屑が渦巻く真鍮のシチュー鍋（入力画面の円形の窓）             | 1280×853 / 約163KB |
-| `public/favicon.svg`          | アイコンのマーク（藍の地に金の鍋・星屑の渦・三日月、ベクター） | —                  |
-| `public/icons/icon-512.png`   | アプリアイコン（承認済み原画からの書き出し）                   | 512×512 / 約135KB  |
-| `public/icons/icon-192.png`   | アプリアイコン（同上）                                         | 192×192 / 約34KB   |
-| `public/apple-touch-icon.png` | Apple touch icon（同上）                                       | 180×180 / 約31KB   |
+| ファイル                      | 内容                                               | サイズ             |
+| ----------------------------- | -------------------------------------------------- | ------------------ |
+| `public/images/bg-sky.webp`   | 水彩の星空（全面背景）                             | 1920×1280 / 約94KB |
+| `public/images/hero-pot.webp` | 星屑が渦巻く真鍮のシチュー鍋（入力画面の円形の窓） | 1280×853 / 約163KB |
+
+## PWA（Issue #16、libra と同じ設計）
+
+他のアプリと揃え、インストール可能な PWA とする。構成は libra の
+手書き Service Worker 方式を下敷きにし、このアプリ（Astro の静的出力）に
+合わせてある。vite-plugin-pwa は使わない。
+
+- **manifest**：`public/manifest.webmanifest`。name はサイトの実タイトル
+  （Stew of Stars | 四柱推命で運命を占う）、short_name は Stew of Stars。
+  theme_color は `#1D135B`（index.astro の theme-color と一致）、
+  background_color は地色の最暗色 `#0D0B26`（night-950）、display は
+  standalone、アイコンは #14 の `/icons/icon-192.png`・`icon-512.png`。
+- **Service Worker**：`public/sw.js`（手書き）。ビルド成果物の全ファイルを
+  install 時に precache する（全件取得できなければ install 自体を失敗させ、
+  稼働中の旧版を壊さない all-or-nothing 方式）。キャッシュ名の版数は
+  成果物全体の内容ハッシュで、`scripts/generate-precache-manifest.mjs` が
+  `astro build` の後に dist/sw.js へ埋め込む（デプロイごとに必ず変わる）。
+  install 完了で `skipWaiting()`、activate で旧キャッシュ削除＋
+  `clients.claim()`。ナビゲーションは network-first（3秒タイムアウト、
+  失敗時はキャッシュ済みの `/`）、同一オリジンの GET は
+  stale-while-revalidate。他オリジン（Google Fonts 等）は握らないため、
+  オフライン時はフォントだけ代替フォントで表示される。
+- **自動アップデート**：`src/lib/pwaUpdate.ts`＋配線 `src/lib/pwa.ts`。
+  controllerchange と waiting な SW を検知したら、overlay
+  （`.pwa-update-overlay`。ダイアログと同じ夜色＋金の単線）を出して
+  reload する。煮込みアニメーションの表示中（儀式の最中）は上限なしで
+  待ち、生年月日の入力中は最大 60 秒まで待つ。結果は URL（`?d=`）から
+  復元できるので待つ理由にしない。reload ループ防止に sessionStorage の
+  10 秒クールダウン。更新確認は起動時・1 時間ごと・visible 復帰時。
+  SW の登録は本番ビルドでのみ行う。
+- **インストール案内**：`src/lib/install.ts`＋`src/components/InstallPrompt.tsx`。
+  beforeinstallprompt は index.astro の `<head>` 内インラインスクリプトが
+  描画より前に預かり、install.ts が引き取る。状態は
+  installed／waiting／prompt／manual の 4 値。案内は入力画面の下部に
+  枠なしバンド（`.band-night`）で置き、煮込み・結果の流れには割り込まない。
+  prompt 状態ではボタンから端末の確認画面を出し、manual 状態では
+  プラットフォーム別（iOS／Mac Safari／デスクトップ Firefox／その他）の
+  手順を畳んで置く。「あとで」で閉じたら 30 日は出さない
+  （localStorage の `stew:install-dismissed-at`）。
+- **オフライン**：初回訪問で precache が済めば、以降はオフラインでも
+  入力画面から占い結果まで全て開ける（占い計算は元々クライアント側のみ）。
+  | `public/favicon.svg` | アイコンのマーク（藍の地に金の鍋・星屑の渦・三日月、ベクター） | — |
+  | `public/icons/icon-512.png` | アプリアイコン（承認済み原画からの書き出し） | 512×512 / 約135KB |
+  | `public/icons/icon-192.png` | アプリアイコン（同上） | 192×192 / 約34KB |
+  | `public/apple-touch-icon.png` | Apple touch icon（同上） | 180×180 / 約31KB |

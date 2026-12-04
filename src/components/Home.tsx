@@ -5,6 +5,8 @@ import ResultDisplay from './ResultDisplay'
 import SiteShareButtons from './SiteShareButtons'
 import { calculateFourPillars, type BirthData, type FourPillars } from '../lib/shichuu-suimei'
 import { decodeBirthDataFromUrl, encodeBirthDataToUrl } from '../lib/url-utils'
+import { setPwaAppState } from '../lib/pwa'
+import InstallPrompt from './InstallPrompt'
 import { Star4, Crescent } from './icons'
 
 type AppState = 'input' | 'cooking' | 'result'
@@ -21,6 +23,11 @@ export default function Home() {
   const [state, setState] = useState<AppState>('input')
   const [birthData, setBirthData] = useState<BirthData | null>(null)
   const [fourPillars, setFourPillars] = useState<FourPillars | null>(null)
+
+  // PWA の更新フローへ画面状態を知らせる（煮込み中は再起動を待たせるため。Issue #16）
+  useEffect(() => {
+    setPwaAppState(state)
+  }, [state])
 
   // URLパラメータから生年月日を読み取って結果を表示
   useEffect(() => {
@@ -161,6 +168,9 @@ export default function Home() {
         <div className="reveal mt-7" style={{ animationDelay: '0.45s' }}>
           <SiteShareButtons />
         </div>
+
+        {/* インストール案内（インストール済み・抑制期間中は何も出ない。Issue #16） */}
+        <InstallPrompt />
 
         <p className="mt-9 text-center font-display text-[10px] tracking-[0.4em] text-ivory-mute">
           STEW OF STARS — FOUR PILLARS OF DESTINY
