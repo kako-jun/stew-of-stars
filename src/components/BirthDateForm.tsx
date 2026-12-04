@@ -2,11 +2,19 @@
 
 import { useState } from 'react'
 import type { BirthData } from '@/lib/shichuu-suimei'
+import { OrnamentDivider, Star4 } from './icons'
 
 interface BirthDateFormProps {
   onSubmit: (birthData: BirthData) => void
 }
 
+/**
+ * 生年月日フォーム（v5「理想形」）
+ *
+ * 縦に積んだ「入力欄のリスト」ではなく、年・月・日・時を
+ * 星図の座標のように横へ並べる。4つの星の位置を決める行為として
+ * 入力を提示し、結果の星図へとつなげる。
+ */
 export default function BirthDateForm({ onSubmit }: BirthDateFormProps) {
   const [year, setYear] = useState('')
   const [month, setMonth] = useState('')
@@ -38,102 +46,155 @@ export default function BirthDateForm({ onSubmit }: BirthDateFormProps) {
     parseInt(day) >= 1 &&
     parseInt(day) <= 31
 
+  const inputClass =
+    'w-full border border-gold-line/60 bg-night-950/70 px-2 py-3 text-center font-display text-xl font-semibold tracking-[0.12em] text-ivory shadow-[inset_0_2px_8px_rgba(0,0,0,0.45)] transition-all placeholder:font-sans placeholder:text-sm placeholder:font-medium placeholder:tracking-normal placeholder:text-[#B7AECB] focus:border-gold-bright focus:outline-none focus:ring-2 focus:ring-gold-bright/35'
+
+  const fields: {
+    id: string
+    label: string
+    en: string
+    term: React.ReactNode
+    value: string
+    set: (v: string) => void
+    min: number
+    max: number
+    placeholder: string
+  }[] = [
+    {
+      id: 'year',
+      label: 'うまれた年',
+      en: 'YEAR',
+      term: (
+        <ruby>
+          生年<rt>せいねん</rt>
+        </ruby>
+      ),
+      value: year,
+      set: setYear,
+      min: 1900,
+      max: currentYear,
+      placeholder: '1990',
+    },
+    {
+      id: 'month',
+      label: '月',
+      en: 'MONTH',
+      term: (
+        <ruby>
+          生月<rt>せいげつ</rt>
+        </ruby>
+      ),
+      value: month,
+      set: setMonth,
+      min: 1,
+      max: 12,
+      placeholder: '1–12',
+    },
+    {
+      id: 'day',
+      label: '日',
+      en: 'DAY',
+      term: (
+        <ruby>
+          生日<rt>せいじつ</rt>
+        </ruby>
+      ),
+      value: day,
+      set: setDay,
+      min: 1,
+      max: 31,
+      placeholder: '1–31',
+    },
+    {
+      id: 'hour',
+      label: '時',
+      en: 'HOUR',
+      term: (
+        <ruby>
+          生時<rt>せいじ</rt>
+        </ruby>
+      ),
+      value: hour,
+      set: setHour,
+      min: 0,
+      max: 23,
+      placeholder: '0–23',
+    },
+  ]
+
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="w-full max-w-md space-y-6 rounded-2xl bg-white/80 p-8 shadow-2xl backdrop-blur-sm dark:bg-purple-950/50"
-    >
-      <div className="space-y-4">
-        <div>
-          <label
-            htmlFor="year"
-            className="mb-2 block text-sm font-semibold text-purple-700 dark:text-purple-300"
-          >
-            生年 / Year
-          </label>
-          <input
-            id="year"
-            type="number"
-            min="1900"
-            max={currentYear}
-            value={year}
-            onChange={(e) => setYear(e.target.value)}
-            className="w-full rounded-lg border-2 border-purple-200 bg-white px-4 py-2 text-gray-900 transition-all focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-300 dark:border-purple-700 dark:bg-purple-900/50 dark:text-white dark:focus:border-purple-400 dark:focus:ring-purple-600"
-            placeholder="1990"
-            required
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="month"
-            className="mb-2 block text-sm font-semibold text-purple-700 dark:text-purple-300"
-          >
-            生月 / Month
-          </label>
-          <input
-            id="month"
-            type="number"
-            min="1"
-            max="12"
-            value={month}
-            onChange={(e) => setMonth(e.target.value)}
-            className="w-full rounded-lg border-2 border-purple-200 bg-white px-4 py-2 text-gray-900 transition-all focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-300 dark:border-purple-700 dark:bg-purple-900/50 dark:text-white dark:focus:border-purple-400 dark:focus:ring-purple-600"
-            placeholder="1-12"
-            required
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="day"
-            className="mb-2 block text-sm font-semibold text-purple-700 dark:text-purple-300"
-          >
-            生日 / Day
-          </label>
-          <input
-            id="day"
-            type="number"
-            min="1"
-            max="31"
-            value={day}
-            onChange={(e) => setDay(e.target.value)}
-            className="w-full rounded-lg border-2 border-purple-200 bg-white px-4 py-2 text-gray-900 transition-all focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-300 dark:border-purple-700 dark:bg-purple-900/50 dark:text-white dark:focus:border-purple-400 dark:focus:ring-purple-600"
-            placeholder="1-31"
-            required
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="hour"
-            className="mb-2 block text-sm font-semibold text-purple-700 dark:text-purple-300"
-          >
-            生時 / Hour (optional)
-          </label>
-          <input
-            id="hour"
-            type="number"
-            min="0"
-            max="23"
-            value={hour}
-            onChange={(e) => setHour(e.target.value)}
-            className="w-full rounded-lg border-2 border-purple-200 bg-white px-4 py-2 text-gray-900 transition-all focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-300 dark:border-purple-700 dark:bg-purple-900/50 dark:text-white dark:focus:border-purple-400 dark:focus:ring-purple-600"
-            placeholder="0-23 (12 = noon)"
-          />
-          <p className="mt-1 text-xs text-purple-600 dark:text-purple-400">
-            不明な場合は12（正午）のままで構いません
-          </p>
-        </div>
+    // v6：フォームも二重フレームのパネルをやめ、上下の金ヘアラインで区切る帯にした
+    <form onSubmit={handleSubmit} className="band-night on-night relative mx-auto w-full max-w-2xl px-6 py-8 sm:px-10">
+      <div className="text-center">
+        <p className="font-display text-[10px] font-semibold tracking-[0.42em] text-gold-bright">
+          YOUR STAR CHART
+        </p>
+        <h2 className="mt-2 font-mincho text-2xl font-bold tracking-wide text-ivory">
+          うまれた日を おしえてね
+        </h2>
+        <OrnamentDivider className="mx-auto mt-4 max-w-[240px]" />
+        <p className="mt-4 text-sm leading-relaxed text-ivory-mute">
+          あなたの
+          <ruby>
+            星図<rt>ほしず</rt>
+          </ruby>
+          を描くための、4つの
+          <ruby>
+            座標<rt>ざひょう</rt>
+          </ruby>
+          です。
+        </p>
       </div>
+
+      {/* 座標のように横へ並べる（モバイルは2×2） */}
+      <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-[1.45fr_1fr_1fr_1.1fr]">
+        {fields.map((f) => (
+          <div key={f.id}>
+            <label htmlFor={f.id} className="mb-2 block text-center">
+              <span className="flex items-center justify-center gap-1.5">
+                <Star4 className="h-2.5 w-2.5 text-gold-bright" />
+                <span className="font-bold text-ivory">{f.label}</span>
+              </span>
+              <span className="mt-1 flex items-baseline justify-center gap-2">
+                <span className="font-display text-[9px] font-semibold tracking-[0.3em] text-gold-bright">
+                  {f.en}
+                </span>
+                <span className="text-[11px] text-ivory-mute">{f.term}</span>
+              </span>
+            </label>
+            <input
+              id={f.id}
+              type="number"
+              min={f.min}
+              max={f.max}
+              value={f.value}
+              onChange={(e) => f.set(e.target.value)}
+              className={inputClass}
+              placeholder={f.placeholder}
+              required={f.id !== 'hour'}
+            />
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-center text-xs text-ivory-mute">
+        うまれた時が わからないときは 12（お昼）のままで だいじょうぶです
+      </p>
 
       <button
         type="submit"
         disabled={!isValid}
-        className="mystic-gradient w-full rounded-lg px-6 py-3 font-bold text-white shadow-lg transition-all hover:scale-105 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
+        className="btn-sheen mt-8 flex w-full items-center justify-center gap-3 border border-gold-bright/70 bg-night-700 px-6 py-4 text-ivory shadow-[0_16px_34px_-12px_rgba(5,3,18,0.8)] transition-all hover:bg-night-800 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-night-700"
       >
-        🍲 煮込む / Start Cooking
+        <Star4 className="h-4 w-4 text-gold-bright" />
+        <span className="font-mincho text-lg font-bold tracking-[0.18em]">星のシチューを煮込む</span>
+        <span className="font-display text-[10px] font-semibold tracking-[0.3em] text-gold-bright">
+          START
+        </span>
+        <Star4 className="h-4 w-4 text-gold-bright" />
       </button>
+      <p className="mt-3 text-center font-serif-en text-base italic text-ivory-mute">
+        Start cooking your stars
+      </p>
     </form>
   )
 }
