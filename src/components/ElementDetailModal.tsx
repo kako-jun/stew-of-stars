@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import type { FiveElement } from '@/lib/shichuu-suimei'
+import { ElementIcon, ELEMENT_THEME, OrnamentDivider, Star4 } from './icons'
 
 interface ElementBalance {
   element: FiveElement
@@ -15,14 +16,6 @@ interface ElementDetailModalProps {
   isOpen: boolean
   onClose: () => void
   balance: ElementBalance | null
-}
-
-const elementEmojis: Record<FiveElement, string> = {
-  木: '🪵',
-  火: '🔥',
-  土: '🌍',
-  金: '🔶',
-  水: '💧',
 }
 
 /**
@@ -46,39 +39,55 @@ export default function ElementDetailModal({ isOpen, onClose, balance }: Element
 
   if (!isOpen || !balance) return null
 
-  const statusLabel = balance.status === 'excess' ? '過多' : balance.status === 'lacking' ? '不足' : 'バランス'
+  const theme = ELEMENT_THEME[balance.element]
+  const statusLabel =
+    balance.status === 'excess' ? '多め' : balance.status === 'lacking' ? '少なめ' : 'ちょうど良い'
   const statusColor =
     balance.status === 'excess'
-      ? 'bg-orange-200 text-orange-800 dark:bg-orange-900 dark:text-orange-200'
+      ? 'bg-[#9A3412] text-white'
       : balance.status === 'lacking'
-        ? 'bg-blue-200 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
-        : 'bg-green-200 text-green-800 dark:bg-green-900 dark:text-green-200'
+        ? 'bg-[#2563A0] text-white'
+        : 'bg-[#2F7D4F] text-white'
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-night-950/70 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl dark:bg-purple-950"
+        className="dialog-night on-night relative max-h-[90vh] w-full max-w-2xl overflow-y-auto px-6 py-8 sm:px-9"
         onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${balance.element}の くわしい説明`}
       >
         {/* ヘッダー */}
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="text-5xl">{elementEmojis[balance.element]}</span>
+        <div className="mb-5 flex items-start justify-between">
+          <div className="flex items-center gap-4">
+            <span
+              className="flex h-16 w-16 items-center justify-center rounded-full border-2 bg-night-950/60"
+              style={{ borderColor: theme.color, color: theme.color }}
+            >
+              <ElementIcon element={balance.element} className="h-9 w-9" />
+            </span>
             <div>
-              <h2 className="text-3xl font-bold text-purple-800 dark:text-purple-200">
-                {balance.element}
-              </h2>
-              <p className="text-sm text-purple-600 dark:text-purple-400">
-                カウント: {balance.count}
+              <p
+                className="font-display text-[10px] font-semibold tracking-[0.34em]"
+                style={{ color: theme.color }}
+              >
+                {theme.en}
               </p>
+              <h2 className="font-mincho text-4xl font-bold leading-tight text-ivory">
+                {balance.element}
+                <span className="ml-3 align-middle text-base font-bold text-ivory-mute">
+                  {balance.count} こ
+                </span>
+              </h2>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-2 text-purple-600 transition-colors hover:bg-purple-100 dark:text-purple-300 dark:hover:bg-purple-900"
+            className="p-2 text-ivory-mute transition-colors hover:bg-white/10 hover:text-ivory"
             aria-label="閉じる"
           >
             <svg
@@ -96,30 +105,37 @@ export default function ElementDetailModal({ isOpen, onClose, balance }: Element
         </div>
 
         {/* ステータスバッジ */}
-        <div className="mb-4">
-          <span className={`inline-block rounded-full px-4 py-2 text-sm font-semibold ${statusColor}`}>
+        <div className="mb-5 flex items-center gap-3">
+          <span
+            className={`inline-block px-4 py-1.5 text-sm font-bold tracking-[0.14em] ${statusColor}`}
+          >
             {statusLabel}
           </span>
+          <span className="hairline-gold flex-1" />
         </div>
 
-        {/* 解釈 */}
-        <div className="mb-6 rounded-lg bg-purple-50 p-4 dark:bg-purple-900/30">
-          <h3 className="mb-2 font-bold text-purple-800 dark:text-purple-200">解釈</h3>
-          <p className="leading-relaxed text-purple-700 dark:text-purple-300">
-            {balance.interpretation}
-          </p>
+        {/* 解釈（v6：内側の箱もやめ、ヘアライン区切りの開いた節にした） */}
+        <div className="mb-5 border-b border-gold-line/25 pb-5">
+          <h3 className="mb-2 flex items-center gap-2 font-mincho text-lg font-bold text-ivory">
+            <Star4 className="h-4 w-4 text-gold-bright" />
+            <ruby>
+              解釈<rt>かいしゃく</rt>
+            </ruby>
+          </h3>
+          <p className="leading-loose text-ivory">{balance.interpretation}</p>
         </div>
 
         {/* 具体的なアドバイス */}
         {balance.practicalAdvice && balance.practicalAdvice.length > 0 && (
-          <div className="rounded-lg bg-purple-50 p-4 dark:bg-purple-900/30">
-            <h3 className="mb-3 font-bold text-purple-800 dark:text-purple-200">
-              {balance.status === 'lacking' ? '💡 具体的な取り入れ方' : '💡 具体的なバランスの取り方'}
+          <div>
+            <h3 className="mb-3 flex items-center gap-2 font-mincho text-lg font-bold text-ivory">
+              <Star4 className="h-4 w-4 text-gold-bright" />
+              {balance.status === 'lacking' ? '取り入れ方' : 'バランスの取り方'}
             </h3>
-            <ul className="space-y-2">
+            <ul className="space-y-2.5">
               {balance.practicalAdvice.map((advice, index) => (
-                <li key={index} className="flex items-start text-purple-700 dark:text-purple-300">
-                  <span className="mr-2 mt-1 text-purple-500">•</span>
+                <li key={index} className="flex items-start gap-2.5 leading-relaxed text-ivory">
+                  <Star4 className="mt-1.5 h-3 w-3 shrink-0 text-gold-bright" />
                   <span>{advice}</span>
                 </li>
               ))}
@@ -127,11 +143,13 @@ export default function ElementDetailModal({ isOpen, onClose, balance }: Element
           </div>
         )}
 
+        <OrnamentDivider className="mx-auto mt-7 max-w-[220px]" />
+
         {/* 閉じるボタン */}
         <div className="mt-6 text-center">
           <button
             onClick={onClose}
-            className="rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 px-6 py-3 font-semibold text-white transition-all hover:scale-105 hover:shadow-lg"
+            className="btn-sheen border border-gold-line bg-night-900 px-9 py-3 font-mincho text-base font-bold tracking-[0.18em] text-ivory transition-all hover:bg-night-800"
           >
             閉じる
           </button>

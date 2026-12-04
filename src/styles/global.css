@@ -2,81 +2,421 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Stew of Stars v4 — 「星屑工房（ほしくずこうぼう）」
+ * 深い藍の夜空に、生成画の星空を敷き、アンティークゴールドの細線で
+ * 組み立てる、絵本のアトリエのような世界観。
+ * v4 では世界観を夜空側に統一し、明るい羊皮紙パネルは廃止した
+ * （ダークな色合いにライトな面が混ざると目が疲れるため）。
+ * パネルは夜空パネル／枠なしバンド／ベールの面で表情を変え、ダイアログは単線の金枠で示す。
+ */
 :root {
-  --background: #faf5ff;
-  --foreground: #1f1729;
-  --accent-purple: #9333ea;
-  --accent-pink: #ec4899;
-  --accent-gold: #fbbf24;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0f0820;
-    --foreground: #f3e8ff;
-    --accent-purple: #a855f7;
-    --accent-pink: #f472b6;
-    --accent-gold: #fcd34d;
-  }
+  --background: #14112f;
+  --foreground: #faf5ea;
+  --night-950: #0d0b26;
+  --night-900: #14112f;
+  --night-800: #1e1948;
+  --ivory: #faf5ea;
+  --ivory-mute: #cfc6ae;
+  --gold-bright: #e9c767;
+  --gold: #b98a2f;
+  --gold-line: #c9a94f;
 }
 
 body {
   color: var(--foreground);
-  background: var(--background);
-  font-family:
-    'Segoe UI',
-    Tahoma,
-    Geneva,
-    Verdana,
-    sans-serif;
+  background: var(--night-950);
+  font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 生成画の星空を全面に敷く（暗いベールを重ねて本文の可読性を担保） */
+.atelier-bg {
+  background-color: var(--night-950);
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(13, 11, 38, 0.42) 0%,
+      rgba(13, 11, 38, 0.62) 46%,
+      rgba(13, 11, 38, 0.86) 100%
+    ),
+    url('/images/bg-sky.webp');
+  background-size: cover;
+  background-position: center top;
+  background-attachment: fixed;
+}
+
+/* 枠なしバンド：上下の金ヘアラインだけで区切る帯状セクション */
+.band-night {
+  background: linear-gradient(180deg, rgba(13, 11, 38, 0.34) 0%, rgba(13, 11, 38, 0.55) 100%);
+  border-top: 1px solid rgba(201, 169, 79, 0.5);
+  border-bottom: 1px solid rgba(201, 169, 79, 0.5);
+}
+
+/* 夜空パネル：半透明の藍＋金細線 */
+.panel-night {
+  background: linear-gradient(180deg, rgba(30, 25, 72, 0.88) 0%, rgba(16, 13, 40, 0.92) 100%);
+  color: var(--ivory);
+  border: 1px solid rgba(201, 169, 79, 0.65);
+  box-shadow:
+    inset 0 0 0 5px rgba(20, 17, 47, 0.35),
+    inset 0 0 0 6px rgba(201, 169, 79, 0.35),
+    0 24px 60px -18px rgba(5, 3, 18, 0.8);
+  backdrop-filter: blur(3px);
+}
+
+/*
+ * v6：ダイアログ（モーダル専用）
+ * 浮遊する文書には境界そのものが機能として要るため枠は残すが、
+ * 二重線＋四隅の星の装飾はやめ、単線の金枠と影だけに簡素化した。
+ */
+.dialog-night {
+  background: linear-gradient(180deg, rgba(30, 25, 72, 0.97) 0%, rgba(16, 13, 40, 0.98) 100%);
+  color: var(--ivory);
+  border: 1px solid rgba(201, 169, 79, 0.65);
+  box-shadow: 0 24px 60px -18px rgba(5, 3, 18, 0.85);
+}
+
+/*
+ * v6：ベール（枠なしセクション）
+ * 四角い囲みをやめ、面の濃淡だけで区切るための背景グラデーション。
+ * 罫線もフレームも持たず、前後のセクションとの明度差だけで存在を示す。
+ */
+.veil-night {
+  background: linear-gradient(180deg, rgba(30, 25, 72, 0.5) 0%, rgba(16, 13, 40, 0.62) 100%);
+}
+
+/* v6：日柱の星のまわりに広がる金の波紋 */
+@keyframes pulse-ring {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+.pulse-ring {
+  animation: pulse-ring 2.8s ease-out infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+/* 金のヘアライン（グラデーションで中央が明るい） */
+.hairline-gold {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(201, 169, 79, 0.85) 22%,
+    rgba(233, 199, 103, 1) 50%,
+    rgba(201, 169, 79, 0.85) 78%,
+    transparent 100%
+  );
+  height: 1px;
+}
+
+/* ふりがな：小さくなりすぎず、色は本文より一段落とす（コントラストは確保） */
+ruby rt {
+  font-size: 0.52em;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+}
+.on-night ruby rt {
+  color: var(--ivory-mute);
+}
+
+/* 登場アニメーション */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.reveal {
+  opacity: 0;
+  animation: fade-up 0.9s cubic-bezier(0.22, 0.8, 0.3, 1) forwards;
+}
+
+/* 星のまたたき */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+.twinkle {
+  animation: twinkle 2.8s ease-in-out infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+/* 湯気：立ちのぼって消える */
+@keyframes steam-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scaleY(0.92);
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px) scaleY(1.06);
+  }
+}
+.steam {
+  animation: steam-rise 3.4s ease-in-out infinite;
+  transform-origin: bottom center;
+  transform-box: fill-box;
+}
+
+/* 具材チップの落下 */
+@keyframes chip-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-30px) rotate(var(--rot, 0deg)) scale(0.9);
+  }
+  12% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 1;
+    transform: translateY(196px) rotate(var(--rot, 0deg)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(228px) rotate(var(--rot, 0deg)) scale(0.72);
+  }
+}
+.chip-fall {
+  animation: chip-fall 1.7s cubic-bezier(0.4, 0.1, 0.7, 1) forwards;
+}
+
+/* 着水の波紋 */
+@keyframes ripple-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+.ripple-ring {
+  animation: ripple-ring 1.15s ease-out forwards;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+/* シチューの泡：ふくらんで弾ける */
+@keyframes bubble-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+.bubble {
+  animation: bubble-pop 2.3s ease-in-out infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+/* 完成時の星の放射 */
+@keyframes star-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.9;
+    transform: scale(1.12) rotate(24deg);
+  }
+}
+.star-burst {
+  animation: star-burst 1.1s ease-out forwards;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+/* ボタンのシーン（光の帯が流れる） */
+@keyframes sheen-sweep {
+  from {
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 36%;
+  background: linear-gradient(90deg, transparent, rgba(233, 199, 103, 0.35), transparent);
+  transform: translateX(-130%) skewX(-18deg);
+  pointer-events: none;
+}
+.btn-sheen:hover::after {
+  animation: sheen-sweep 0.9s ease;
+}
+
+/* 五行バー：マウント時に伸びる */
+.bar-grow {
+  transition: width 1.15s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+/* ゆっくり回る軌道リング */
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  animation: spin-slow 46s linear infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+/* v5：入力画面の円のまわりを、星がごくゆっくり周回する */
+.spin-slower {
+  animation: spin-slow 140s linear infinite;
+}
+
+/*
+ * v5：星図の出現アニメーション
+ * 盤の線が描かれ（chart-draw：pathLength=100 を前提に dashoffset を進める）、
+ * 放射線が伸び、星が順に灯り（chart-star）、最後に中心が現れる（center-in）。
+ */
+@keyframes chart-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.chart-draw {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: chart-draw 1.5s cubic-bezier(0.5, 0, 0.2, 1) forwards;
+}
+
+@keyframes chart-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.chart-fade {
+  opacity: 0;
+  animation: chart-fade 1.1s ease forwards;
+}
+
+@keyframes star-light {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.chart-star {
+  opacity: 0;
+  animation: star-light 0.7s cubic-bezier(0.22, 0.8, 0.3, 1) forwards;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+@keyframes center-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.center-in {
+  opacity: 0;
+  animation: center-in 1s cubic-bezier(0.22, 0.8, 0.3, 1) forwards;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+/* v5：手紙カードの罫線（ごく薄い金の横線を等間隔に敷く） */
+.letter-lines {
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0,
+    transparent 35px,
+    rgba(201, 169, 79, 0.07) 35px,
+    rgba(201, 169, 79, 0.07) 36px
+  );
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
-
-  .mystic-gradient {
-    background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-pink) 100%);
-  }
-
-  .mystic-gradient-reverse {
-    background: linear-gradient(135deg, var(--accent-pink) 0%, var(--accent-purple) 100%);
-  }
-
-  .stardust-bg {
-    background-image: radial-gradient(2px 2px at 20% 30%, white, transparent),
-      radial-gradient(2px 2px at 60% 70%, white, transparent),
-      radial-gradient(1px 1px at 50% 50%, white, transparent),
-      radial-gradient(1px 1px at 80% 10%, white, transparent),
-      radial-gradient(2px 2px at 90% 60%, white, transparent),
-      radial-gradient(1px 1px at 33% 85%, white, transparent),
-      radial-gradient(1px 1px at 15% 70%, white, transparent);
-    background-size: 200% 200%;
-    animation: stardust-move 20s ease-in-out infinite;
-  }
 }
 
-@keyframes stardust-move {
-  0%,
-  100% {
-    background-position:
-      0% 0%,
-      100% 100%,
-      50% 50%,
-      0% 100%,
-      100% 0%,
-      25% 75%,
-      75% 25%;
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .twinkle,
+  .steam,
+  .bubble,
+  .spin-slow,
+  .spin-slower,
+  .chart-fade,
+  .chart-star,
+  .center-in,
+  .pulse-ring {
+    animation: none;
+    opacity: 1;
   }
-  50% {
-    background-position:
-      100% 100%,
-      0% 0%,
-      25% 75%,
-      75% 25%,
-      50% 50%,
-      60% 40%,
-      40% 60%;
+  .chart-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .bar-grow {
+    transition: none;
   }
 }
