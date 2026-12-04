@@ -74,7 +74,7 @@ npm run format     # Prettier
 
 ## CI/CD
 
-- **deploy.yml**: GitHub Pagesへ自動デプロイ
+- **デプロイ**: Cloudflare Pages（プロジェクト `stew`、GitHub 連携で main への push で自動デプロイ）
 - **Husky + lint-staged**: pre-commit hooks
 
 ## 既知の制限

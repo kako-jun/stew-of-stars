@@ -4,7 +4,7 @@
 
 ## デモ
 
-https://kako-jun.github.io/stew-of-stars/
+https://stew.llll-ll.com
 
 ## 使い方
 
