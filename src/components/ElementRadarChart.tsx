@@ -16,6 +16,50 @@ interface ElementRadarChartProps {
   onElementClick?: (element: FiveElement) => void
 }
 
+export interface RadarChartDatum {
+  element: FiveElement
+  count: number
+  fullMark: number
+}
+
+/**
+ * レーダーの相対スケール計算を切り出した純関数。
+ * 目盛りの上限は「いちばん多い五行の数」（ただし最小 1）に合わせ、
+ * 目盛りは 0 から上限までの整数列、頂点データには実数をそのまま入れる。
+ */
+export function computeRadarScale(elementCounts: Record<FiveElement, number>) {
+  const maxCount = Math.max(1, ...Object.values(elementCounts))
+  const radiusTicks = Array.from({ length: maxCount + 1 }, (_, i) => i)
+  const chartData: RadarChartDatum[] = (Object.keys(ELEMENT_THEME) as FiveElement[]).map(
+    (element) => ({
+      element,
+      count: elementCounts[element],
+      fullMark: maxCount,
+    })
+  )
+  return { maxCount, radiusTicks, chartData }
+}
+
+/**
+ * レーダーチャートのクリックデータから五行を取り出して通知する。
+ * activePayload があればそれを優先し、なければ data.element を使う。
+ * どちらも無い場合やコールバック未設定の場合は何もしない。
+ */
+export function handleRadarChartClick(
+  data: unknown,
+  onElementClick?: (element: FiveElement) => void
+): void {
+  const d = data as {
+    activePayload?: { payload?: { element?: FiveElement } }[]
+    element?: FiveElement
+  } | null
+  if (d && d.activePayload && d.activePayload[0]?.payload?.element && onElementClick) {
+    onElementClick(d.activePayload[0].payload.element)
+  } else if (d && d.element && onElementClick) {
+    onElementClick(d.element)
+  }
+}
+
 /**
  * 五行のバランスをレーダーチャートで表示
  * 夜空の上に、金のグリッドとグラデーションの面で描く本格チャート。
@@ -30,14 +74,7 @@ export default function ElementRadarChart({
   elementCounts,
   onElementClick,
 }: ElementRadarChartProps) {
-  const maxCount = Math.max(1, ...Object.values(elementCounts))
-  const radiusTicks = Array.from({ length: maxCount + 1 }, (_, i) => i)
-
-  const chartData = (Object.keys(ELEMENT_THEME) as FiveElement[]).map((element) => ({
-    element,
-    count: elementCounts[element],
-    fullMark: maxCount,
-  }))
+  const { maxCount, radiusTicks, chartData } = computeRadarScale(elementCounts)
 
   /** 頂点ラベル：五行の漢字を明朝で描き、その下に実数を必ず添える */
   const AngleTick = (props: any) => {
@@ -72,13 +109,7 @@ export default function ElementRadarChart({
     )
   }
 
-  const handleClick = (data: any) => {
-    if (data && data.activePayload && data.activePayload[0]?.payload?.element && onElementClick) {
-      onElementClick(data.activePayload[0].payload.element as FiveElement)
-    } else if (data && data.element && onElementClick) {
-      onElementClick(data.element as FiveElement)
-    }
-  }
+  const handleClick = (data: any) => handleRadarChartClick(data, onElementClick)
 
   return (
     <div className="w-full">

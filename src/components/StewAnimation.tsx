@@ -56,6 +56,22 @@ const STARS: { x: number; y: number; s: number; d: number }[] = [
 
 const TOTAL_MS = 6000
 
+/** 具材チップを追加してよい経過時間（ms）の上限。これを超えたら追加しない */
+export const CHIP_ADD_LIMIT_MS = 2700
+
+/** 具材チップの保持上限 */
+export const MAX_CHIPS = 12
+
+/** プログレス（%）から点灯する星座ノード数を決める純関数 */
+export function litNodesForProgress(progress: number): number {
+  return progress < 8 ? 1 : progress < 38 ? 2 : progress < 62 ? 3 : progress < 88 ? 4 : 5
+}
+
+/** チップを1件追加する純関数。保持上限を超える分は古いものから落とす */
+export function appendChip(chips: Chip[], chip: Chip): Chip[] {
+  return [...chips.slice(-(MAX_CHIPS - 1)), chip]
+}
+
 export default function StewAnimation({ onComplete }: StewAnimationProps) {
   const [phase, setPhase] = useState<Phase>('falling')
   const [chips, setChips] = useState<Chip[]>([])
@@ -73,7 +89,7 @@ export default function StewAnimation({ onComplete }: StewAnimationProps) {
 
     const chipTimer = setInterval(() => {
       const elapsed = Date.now() - start
-      if (elapsed > 2700) return
+      if (elapsed > CHIP_ADD_LIMIT_MS) return
       const char = INGREDIENTS[Math.floor(Math.random() * INGREDIENTS.length)]
       const chip: Chip = {
         id: idRef.current++,
@@ -81,7 +97,7 @@ export default function StewAnimation({ onComplete }: StewAnimationProps) {
         x: Math.random() * 190 - 95,
         rot: Math.random() * 56 - 28,
       }
-      setChips((prev) => [...prev.slice(-11), chip])
+      setChips((prev) => appendChip(prev, chip))
     }, 300)
 
     const t1 = setTimeout(() => setPhase('cooking'), 3000)
@@ -103,7 +119,7 @@ export default function StewAnimation({ onComplete }: StewAnimationProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const litNodes = progress < 8 ? 1 : progress < 38 ? 2 : progress < 62 ? 3 : progress < 88 ? 4 : 5
+  const litNodes = litNodesForProgress(progress)
 
   return (
     <div className="atelier-bg flex min-h-screen flex-col items-center justify-center px-5 py-10">

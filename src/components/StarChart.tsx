@@ -15,7 +15,7 @@ import { ELEMENT_THEME, ElementIcon } from './icons'
  */
 
 /** 地支の方位（北=0°、時計回り） */
-const BRANCH_ANGLE: Record<EarthlyBranch, number> = {
+export const BRANCH_ANGLE: Record<EarthlyBranch, number> = {
   子: 0,
   丑: 30,
   寅: 60,
@@ -33,9 +33,69 @@ const BRANCH_ANGLE: Record<EarthlyBranch, number> = {
 const CX = 320
 const CY = 320
 
-function polar(r: number, deg: number) {
+export function polar(r: number, deg: number) {
   const rad = (deg * Math.PI) / 180
   return { x: CX + r * Math.sin(rad), y: CY - r * Math.cos(rad) }
+}
+
+/** 星の軌道半径の候補（外→内の順に試す） */
+export const RADIUS_CANDIDATES = [238, 208, 178, 150]
+
+/** これ以上離れられれば十分として、内側の候補を試さない打ち切り距離 */
+export const MIN_SEPARATION = 98
+
+export interface RadiusCandidate {
+  radius: number
+  minDist: number
+}
+
+export interface PlacedStarPosition {
+  radius: number
+  x: number
+  y: number
+  minDist: number
+}
+
+/**
+ * 半径候補の選択だけを切り出した純関数。
+ * 候補を外→内の順に評価し、minDist が最大の候補を保持する
+ * （同点では先に評価した＝外側の候補を保持する）。
+ * minDist が MIN_SEPARATION 以上になった時点で打ち切る。
+ */
+export function selectRadiusCandidate(candidates: RadiusCandidate[]): RadiusCandidate {
+  let chosen: RadiusCandidate = { radius: candidates[0].radius, minDist: -1 }
+  for (const candidate of candidates) {
+    if (candidate.minDist > chosen.minDist) chosen = candidate
+    if (candidate.minDist >= MIN_SEPARATION) break
+  }
+  return chosen
+}
+
+/**
+ * 方位角の列から星の配置（半径・座標）を決める純関数。
+ *
+ * 方位は絶対に崩さない（十二支の方位が星図の真実だから）。
+ * その代わり、軌道半径の候補を外→内へ試し、すでに置いた星と
+ * もっとも離れられる半径を選ぶ。同じ地支の重なりや、隣り合う
+ * 方位への密集があっても、できるだけ離して「意図ある配置」に読めるようにする。
+ * ただし同じ地支が3つ以上ある命式では、メダル同士が近接したり
+ * 重なったりする場合がある。
+ */
+export function placeStars(angles: number[]): PlacedStarPosition[] {
+  const placed: { x: number; y: number }[] = []
+  return angles.map((angle) => {
+    const candidates: RadiusCandidate[] = RADIUS_CANDIDATES.map((radius) => {
+      const pos = polar(radius, angle)
+      const minDist = placed.length
+        ? Math.min(...placed.map((q) => Math.hypot(q.x - pos.x, q.y - pos.y)))
+        : Number.POSITIVE_INFINITY
+      return { radius, minDist }
+    })
+    const selected = selectRadiusCandidate(candidates)
+    const pos = polar(selected.radius, angle)
+    placed.push({ x: pos.x, y: pos.y })
+    return { radius: selected.radius, x: pos.x, y: pos.y, minDist: selected.minDist }
+  })
 }
 
 interface PillarSpec {
@@ -58,36 +118,16 @@ export default function StarChart({ fourPillars }: StarChartProps) {
     { key: 'hour', title: '時柱', ruby: 'じちゅう', en: 'HOUR', sb: fourPillars.hour },
   ]
 
-  // 方位は絶対に崩さない（十二支の方位が星図の真実だから）。
-  // その代わり、軌道半径の候補を外→内へ試し、すでに置いた星と
-  // もっとも離れられる半径を選ぶ。同じ地支の重なりや、隣り合う
-  // 方位への密集があっても、できるだけ離して「意図ある配置」に読めるようにする。
-  // ただし同じ地支が3つ以上ある命式では、メダル同士が近接したり
-  // 重なったりする場合がある。
-  const RADIUS_CANDIDATES = [238, 208, 178, 150]
-  const placed: { x: number; y: number }[] = []
+  // 配置計算は placeStars（純関数）に切り出し済み。方位と半径の決め方はそちらを参照。
+  const placements = placeStars(pillars.map((p) => BRANCH_ANGLE[p.sb.branch]))
   const stars = pillars.map((p, i) => {
-    const angle = BRANCH_ANGLE[p.sb.branch]
-    let chosen = {
-      radius: RADIUS_CANDIDATES[0],
-      ...polar(RADIUS_CANDIDATES[0], angle),
-      minDist: -1,
-    }
-    for (const radius of RADIUS_CANDIDATES) {
-      const pos = polar(radius, angle)
-      const minDist = placed.length
-        ? Math.min(...placed.map((q) => Math.hypot(q.x - pos.x, q.y - pos.y)))
-        : Number.POSITIVE_INFINITY
-      if (minDist > chosen.minDist) chosen = { radius, ...pos, minDist }
-      if (minDist >= 98) break
-    }
-    placed.push({ x: chosen.x, y: chosen.y })
+    const placement = placements[i]
     return {
       ...p,
-      angle,
-      radius: chosen.radius,
-      x: chosen.x,
-      y: chosen.y,
+      angle: BRANCH_ANGLE[p.sb.branch],
+      radius: placement.radius,
+      x: placement.x,
+      y: placement.y,
       stemElement: stemToElement(p.sb.stem),
       branchElement: branchToElement(p.sb.branch),
       delay: 0.55 + i * 0.22,

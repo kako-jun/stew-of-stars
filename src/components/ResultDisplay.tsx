@@ -16,6 +16,41 @@ interface ResultDisplayProps {
   onReset: () => void
 }
 
+/** 手紙の日付表記を整える純関数（例: 2026年 1月 5日） */
+export function formatLetterDate(date: Date): string {
+  return `${date.getFullYear()}年 ${date.getMonth() + 1}月 ${date.getDate()}日`
+}
+
+/**
+ * 総合アドバイスを段落に分ける純関数。
+ * 空行（改行2つ以上）でのみ分割し、空・空白のみの段落は落とす。
+ */
+export function splitAdviceParagraphs(advice: string): string[] {
+  return advice.split(/\n{2,}/).filter((para) => para.trim().length > 0)
+}
+
+/** 四柱の天干・地支から五行カウントを数える純関数（4柱×2で合計は必ず 8） */
+export function countElements(fourPillars: FourPillars): Record<FiveElement, number> {
+  const elementCounts: Record<FiveElement, number> = {
+    木: 0,
+    火: 0,
+    土: 0,
+    金: 0,
+    水: 0,
+  }
+  const pillars = [fourPillars.year, fourPillars.month, fourPillars.day, fourPillars.hour]
+  pillars.forEach((pillar) => {
+    elementCounts[stemToElement(pillar.stem)]++
+    elementCounts[branchToElement(pillar.branch)]++
+  })
+  return elementCounts
+}
+
+/** 分布バーの幅（%）を返す純関数。レーダーの相対スケールとは独立した、8 上限の絶対スケール */
+export function elementBarWidthPercent(count: number): number {
+  return (count / 8) * 100
+}
+
 /**
  * 結果画面（v5「理想形」）
  *
@@ -35,22 +70,8 @@ export default function ResultDisplay({ birthData, fourPillars, onReset }: Resul
     return () => clearTimeout(t)
   }, [])
 
-  // 五行の分布を計算
-  const elementCounts: Record<FiveElement, number> = {
-    木: 0,
-    火: 0,
-    土: 0,
-    金: 0,
-    水: 0,
-  }
-
-  const pillars = [fourPillars.year, fourPillars.month, fourPillars.day, fourPillars.hour]
-  pillars.forEach((pillar) => {
-    const stemElement = stemToElement(pillar.stem)
-    const branchElement = branchToElement(pillar.branch)
-    elementCounts[stemElement]++
-    elementCounts[branchElement]++
-  })
+  // 五行の分布を計算（純関数に切り出し済み）
+  const elementCounts = countElements(fourPillars)
 
   // 性格分析を実行
   const personality = analyzePersonality(fourPillars, elementCounts)
@@ -74,8 +95,7 @@ export default function ResultDisplay({ birthData, fourPillars, onReset }: Resul
   }
 
   const dayTheme = ELEMENT_THEME[personality.dayStem.element]
-  const today = new Date()
-  const letterDate = `${today.getFullYear()}年 ${today.getMonth() + 1}月 ${today.getDate()}日`
+  const letterDate = formatLetterDate(new Date())
 
   return (
     <div className="atelier-bg min-h-screen px-5 py-8 sm:py-10">
@@ -275,7 +295,7 @@ export default function ResultDisplay({ birthData, fourPillars, onReset }: Resul
                       <span
                         className="bar-grow absolute inset-y-0 left-0 rounded-full"
                         style={{
-                          width: barsReady ? `${(count / 8) * 100}%` : '0%',
+                          width: barsReady ? `${elementBarWidthPercent(count)}%` : '0%',
                           transitionDelay: `${i * 140}ms`,
                           background: `linear-gradient(90deg, ${theme.color}B3 0%, ${theme.color} 70%)`,
                         }}
@@ -321,17 +341,14 @@ export default function ResultDisplay({ birthData, fourPillars, onReset }: Resul
                 <p className="text-sm text-ivory-mute">{letterDate}</p>
               </div>
               <div className="mt-6 space-y-5">
-                {personality.overallAdvice
-                  .split(/\n{2,}/)
-                  .filter((para) => para.trim().length > 0)
-                  .map((para, i) => (
-                    <p
-                      key={i}
-                      className="on-night text-base leading-loose text-ivory sm:text-lg sm:leading-loose"
-                    >
-                      {para}
-                    </p>
-                  ))}
+                {splitAdviceParagraphs(personality.overallAdvice).map((para, i) => (
+                  <p
+                    key={i}
+                    className="on-night text-base leading-loose text-ivory sm:text-lg sm:leading-loose"
+                  >
+                    {para}
+                  </p>
+                ))}
               </div>
               <OrnamentDivider className="mx-auto mt-8 max-w-[220px]" />
               <p className="mt-5 text-center">
