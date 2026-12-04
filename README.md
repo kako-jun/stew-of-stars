@@ -22,6 +22,14 @@ npm run build    # 本番ビルド
 npm run lint     # Lint実行
 ```
 
+## フッター（訪問カウンタ・バージョン）
+
+ページ最下部（通常の文書フローの最後、`src/components/SiteFooter.astro`）に、左に訪問数（`N views`）、右に `vYYYY-MM-DD` を控えめ（opacity .6・12px・tabular-nums）に表示します。mise と同じ作りです。
+
+- 訪問カウンタ: Nostalgic Counter（ID `stew-afbebb5a`）。ページ読込ごとに `https://api.nostalgic.llll-ll.com/visit?action=increment&id=stew-afbebb5a&format=text` を呼ぶ。取得失敗・非数字なら表示しない（`src/lib/visit-counter.ts`）。
+- バージョン: ビルド日（日本時間 UTC+9）。ビルド時に自動生成され、手動更新は不要。同日の複数ビルドは同じ表記。
+- CSP / `_headers` は未使用のため connect-src の設定は不要（導入する場合は `https://api.nostalgic.llll-ll.com` を許可すること）。
+
 ## 技術スタック
 
 - Next.js 15 (App Router)

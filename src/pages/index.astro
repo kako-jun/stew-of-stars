@@ -1,5 +1,6 @@
 ---
 import Home from '../components/Home'
+import SiteFooter from '../components/SiteFooter.astro'
 import '../styles/global.css'
 
 const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://stew.llll-ll.com'
@@ -101,6 +102,7 @@ const jsonLd = {
   </head>
   <body>
     <Home client:load />
+    <SiteFooter />
     <!-- PWA の配線（インストール捕捉・SW 登録・更新フロー）。Issue #16 -->
     <script>
       import { initPwa } from '../lib/pwa'
