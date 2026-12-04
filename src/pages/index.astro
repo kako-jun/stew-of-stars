@@ -79,6 +79,17 @@ const jsonLd = {
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- PWA: beforeinstallprompt は起動直後に 1 回だけ出て取り直せないため、どのスクリプトよりも
+         先に預かる。実体は src/lib/install.ts が initInstallCapture() で引き取る（Issue #16） -->
+    <script is:inline>
+      window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault()
+        window.__stewInstallPromptEvent = event
+        window.dispatchEvent(new Event('stew:install-prompt-ready'))
+      })
+    </script>
 
     <!-- Fonts: Cinzel（英字ロゴ）/ Cormorant Garamond（英字イタリック）/ しっぽり明朝B1（和文見出し）/ Zen角ゴシックNew（和文本文） -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -92,5 +103,10 @@ const jsonLd = {
   <body>
     <Home client:load />
     <SiteFooter />
+    <!-- PWA の配線（インストール捕捉・SW 登録・更新フロー）。Issue #16 -->
+    <script>
+      import { initPwa } from '../lib/pwa'
+      initPwa()
+    </script>
   </body>
 </html>

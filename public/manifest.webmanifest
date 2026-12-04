@@ -1,0 +1,18 @@
+{
+  "background_color": "#0D0B26",
+  "categories": ["lifestyle", "entertainment"],
+  "description": "四柱推命（八字命学）であなたの運命を占います。生年月日から五行のバランスを分析し、性格や人生のアドバイスを提供。A cosmic blend of destiny and elements - Four Pillars of Destiny fortune-telling.",
+  "display": "standalone",
+  "icons": [
+    { "purpose": "any", "sizes": "192x192", "src": "/icons/icon-192.png", "type": "image/png" },
+    { "purpose": "any", "sizes": "512x512", "src": "/icons/icon-512.png", "type": "image/png" }
+  ],
+  "id": "/",
+  "lang": "ja",
+  "name": "Stew of Stars | 四柱推命で運命を占う",
+  "related_applications": [{ "platform": "webapp", "url": "/manifest.webmanifest", "id": "/" }],
+  "scope": "/",
+  "short_name": "Stew of Stars",
+  "start_url": "/",
+  "theme_color": "#1D135B"
+}
