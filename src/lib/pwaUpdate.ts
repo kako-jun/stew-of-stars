@@ -51,17 +51,32 @@ export function isEditingElement(el: Element | null): boolean {
 }
 
 /**
+ * フォーム内の text 系 input / textarea に未送信の値が残っているか。
+ * isEditingElement はフォーカス中の要素しか見ないため、入力を終えてフォーカスを
+ * 外しただけの状態（値は React state 側にしか無く、reload で消える）を取りこぼす。
+ * その保護として「値が入っている」こと自体も入力中とみなす（N-5）。
+ */
+export function hasFilledFormInput(root: ParentNode = document): boolean {
+  const fields = root.querySelectorAll('form input, form textarea')
+  for (const field of fields) {
+    if (!isEditingElement(field)) continue
+    if ((field as HTMLInputElement | HTMLTextAreaElement).value !== '') return true
+  }
+  return false
+}
+
+/**
  * まだ待つべきか。
  * - 煮込み中（儀式の最中）は上限なしで待つ
- * - 入力中は deferredMs が上限に達したら false（無限 defer 防止）
+ * - 入力中（フォーカス中、または値が残っている）は deferredMs が上限に達したら false（無限 defer 防止）
  */
 export function shouldContinueDeferring(
-  state: { el: Element | null; cooking: boolean },
+  state: { el: Element | null; cooking: boolean; filledInput?: boolean },
   deferredMs: number,
   maxDeferMs: number = MAX_DEFER_MS
 ): boolean {
   if (state.cooking) return true
-  return isEditingElement(state.el) && deferredMs < maxDeferMs
+  return (isEditingElement(state.el) || state.filledInput === true) && deferredMs < maxDeferMs
 }
 
 /** 更新フローを新たに開始してよいか（進行中なら false。cooldown より先に評価する一次ガード）。 */
@@ -71,6 +86,8 @@ export function canStartUpdateFlow(isApplying: boolean): boolean {
 
 export interface UpdateFlowDeps {
   getActiveElement: () => Element | null
+  /** フォームに未送信の値が残っているか（フォーカスが外れていても入力中とみなす） */
+  hasFilledInput?: () => boolean
   /** 煮込みアニメーションの表示中か（Home が documentElement の data 属性で知らせる） */
   isCooking: () => boolean
   now: () => number
@@ -114,7 +131,11 @@ export function createUpdateFlow(deps: UpdateFlowDeps): UpdateFlow {
 
     let deferredMs = 0
     let activated = false
-    const stateNow = () => ({ el: deps.getActiveElement(), cooking: deps.isCooking() })
+    const stateNow = () => ({
+      el: deps.getActiveElement(),
+      cooking: deps.isCooking(),
+      filledInput: deps.hasFilledInput?.() ?? false,
+    })
     const waitForIdle = () => {
       if (disposed) return
       const state = stateNow()

@@ -1,11 +1,15 @@
 // ビルド後に dist/ を走査して、dist/sw.js のプレースホルダ
 // （__CACHE_VERSION__ / __PRECACHE_URLS__）を実値に置き換える（Issue #16）。
 //
-// - PRECACHE_URLS: dist 内の全ファイル（sw.js 自身を除く）。ルートの index.html は
-//   `/` として登録する（ナビゲーションのフォールバック先とキーを揃える）。
-// - CACHE_VERSION: 全ファイルの「パス＋内容ハッシュ」から作るハッシュ。成果物が
-//   少しでも変われば変わるので、デプロイごとに新しい SW として認識される。
+// - PRECACHE_URLS: dist 内の全ファイル（sw.js 自身と下記の除外分を除く）。ルートの
+//   index.html は `/` として登録する（ナビゲーションのフォールバック先とキーを揃える）。
+// - CACHE_VERSION: 対象ファイルの「パス＋内容ハッシュ」から作るハッシュ。実アセットが
+//   少しでも変われば変わるので、新しい版は新しい SW として認識される。
 //   sw.js 自身は生成後に変わるため対象から外す（自己参照で毎回変わるのを防ぐ）。
+// - 除外: sitemap の XML と robots.txt は precache 一覧にもバージョン計算にも入れない。
+//   オフライン対応が要らない上に、sitemap はビルド時刻（<lastmod>）を含むため、
+//   入れると同一ソースの再ビルドでも版数が毎回変わり、全ユーザーが更新 overlay と
+//   全ファイル再 precache を踏んでしまう。
 
 import { createHash } from 'node:crypto'
 import { readFile, readdir, writeFile } from 'node:fs/promises'
@@ -34,12 +38,23 @@ export function toPrecacheUrl(relPath) {
   return `/${relPath}`
 }
 
-/** dist 内の precache 対象 URL をソート済みで返す（sw.js 自身は除く） */
+/**
+ * precache 一覧とバージョン計算から外すファイルか（dist 相対・POSIX 区切りで判定）。
+ * sitemap の XML（sitemap.xml / sitemap-index.xml / sitemap-0.xml 等）と robots.txt は
+ * オフライン不要で、sitemap はビルド時刻を含むため版数を無意味に押し上げる。
+ */
+export function isPrecacheExcluded(relPath) {
+  if (relPath === 'robots.txt') return true
+  const base = relPath.split('/').pop() ?? ''
+  return /^sitemap.*\.xml$/.test(base)
+}
+
+/** dist 内の precache 対象 URL をソート済みで返す（sw.js 自身と除外ファイルは除く） */
 export async function collectPrecacheUrls(distDir) {
   const files = await walk(distDir)
   const urls = files
     .map((file) => relative(distDir, file).split(sep).join('/'))
-    .filter((rel) => rel !== SW_FILENAME)
+    .filter((rel) => rel !== SW_FILENAME && !isPrecacheExcluded(rel))
     .map(toPrecacheUrl)
   return [...new Set(urls)].sort()
 }

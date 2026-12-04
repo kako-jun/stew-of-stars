@@ -8,6 +8,7 @@ import {
   UPDATE_COOLDOWN_MS,
   canStartUpdateFlow,
   createUpdateFlow,
+  hasFilledFormInput,
   hideUpdateOverlay,
   isEditingElement,
   isUpdateCooldownActive,
@@ -63,11 +64,52 @@ describe('isEditingElement / shouldContinueDeferring', () => {
     expect(canStartUpdateFlow(false)).toBe(true)
     expect(canStartUpdateFlow(true)).toBe(false)
   })
+
+  it('フォーカスが無くても、値が残っていれば入力中として待つ（N-5）', () => {
+    expect(shouldContinueDeferring({ el: null, cooking: false, filledInput: true }, 0)).toBe(true)
+    expect(
+      shouldContinueDeferring({ el: null, cooking: false, filledInput: true }, MAX_DEFER_MS)
+    ).toBe(false)
+    expect(shouldContinueDeferring({ el: null, cooking: false, filledInput: false }, 0)).toBe(
+      false
+    )
+  })
+})
+
+describe('hasFilledFormInput（N-5）', () => {
+  it('フォーム内の text 系 input / textarea に値があれば true、空なら false', () => {
+    const form = document.createElement('form')
+    form.innerHTML =
+      '<input type="number" id="y"><input type="number" id="m"><textarea></textarea>'
+    document.body.appendChild(form)
+    expect(hasFilledFormInput()).toBe(false)
+    ;(form.querySelector('#m') as HTMLInputElement).value = '7'
+    expect(hasFilledFormInput()).toBe(true)
+    ;(form.querySelector('#m') as HTMLInputElement).value = ''
+    expect(hasFilledFormInput()).toBe(false)
+    ;(form.querySelector('textarea') as HTMLTextAreaElement).value = 'x'
+    expect(hasFilledFormInput()).toBe(true)
+    form.remove()
+  })
+
+  it('フォーム外の input や checkbox の値は数えない', () => {
+    const outside = document.createElement('input')
+    outside.value = '1990'
+    document.body.appendChild(outside)
+    const form = document.createElement('form')
+    form.innerHTML = '<input type="checkbox">'
+    document.body.appendChild(form)
+    ;(form.querySelector('input') as HTMLInputElement).checked = true
+    expect(hasFilledFormInput()).toBe(false)
+    outside.remove()
+    form.remove()
+  })
 })
 
 function makeFlow(
   overrides: {
     active?: () => Element | null
+    filled?: () => boolean
     cooking?: () => boolean
     last?: number | null
   } = {}
@@ -77,6 +119,7 @@ function makeFlow(
   const calls = { overlay: 0, hidden: 0, reload: 0, marks: [] as number[] }
   const flow = createUpdateFlow({
     getActiveElement: overrides.active ?? (() => null),
+    hasFilledInput: overrides.filled ?? (() => false),
     isCooking: overrides.cooking ?? (() => false),
     now: () => Date.now(),
     readLastUpdatedAt: () => last,
@@ -146,6 +189,29 @@ describe('createUpdateFlow', () => {
     vi.useRealTimers()
   })
 
+  it('フォーカスが外れていても値が残っていれば待ち、消えてから進む。上限の効きも同じ（N-5）', () => {
+    let filled = true
+    const { flow, calls } = makeFlow({ filled: () => filled })
+    flow.trigger()
+    vi.advanceTimersByTime(DEFER_CHECK_INTERVAL_MS * 3)
+    expect(calls.overlay).toBe(0)
+    expect(calls.reload).toBe(0)
+    filled = false
+    vi.advanceTimersByTime(DEFER_CHECK_INTERVAL_MS)
+    expect(calls.overlay).toBe(1)
+    vi.advanceTimersByTime(OVERLAY_DELAY_MS)
+    expect(calls.reload).toBe(1)
+    vi.useRealTimers()
+
+    const capped = makeFlow({ filled: () => true })
+    capped.flow.trigger()
+    vi.advanceTimersByTime(MAX_DEFER_MS + DEFER_CHECK_INTERVAL_MS)
+    expect(capped.calls.overlay).toBe(1)
+    vi.advanceTimersByTime(OVERLAY_DELAY_MS)
+    expect(capped.calls.reload).toBe(1)
+    vi.useRealTimers()
+  })
+
   it('入力中が続いても上限で強制的に進む', () => {
     const { flow, calls } = makeFlow({ active: () => document.createElement('input') })
     flow.trigger()
@@ -203,6 +269,23 @@ describe('createUpdateFlow', () => {
     cooking = false
     vi.advanceTimersByTime(DEFER_CHECK_INTERVAL_MS)
     expect(calls.overlay).toBe(2)
+    vi.advanceTimersByTime(OVERLAY_DELAY_MS)
+    expect(calls.reload).toBe(1)
+    expect(activate).toHaveBeenCalledTimes(1)
+    vi.useRealTimers()
+  })
+
+  it('cooldown 明けの再試行でも activate（SKIP_WAITING の引き金）を渡す（N-6）', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(100_000)
+    const { flow, calls } = makeFlow({ last: Date.now() - 1000 })
+    const activate = vi.fn()
+    expect(flow.trigger(activate)).toBe(false)
+    expect(activate).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(UPDATE_COOLDOWN_MS)
+    // 再試行がフローを開始し、overlay の段階で activate が 1 回だけ呼ばれる
+    expect(calls.overlay).toBe(1)
+    expect(activate).toHaveBeenCalledTimes(1)
     vi.advanceTimersByTime(OVERLAY_DELAY_MS)
     expect(calls.reload).toBe(1)
     expect(activate).toHaveBeenCalledTimes(1)

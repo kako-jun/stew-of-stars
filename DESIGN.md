@@ -184,10 +184,14 @@ reduced-motion 側の指定も必ずセットで書く。
 
 ## 画像アセット（v4 から継承＋アイコンを追加）
 
-| ファイル                      | 内容                                               | サイズ             |
-| ----------------------------- | -------------------------------------------------- | ------------------ |
-| `public/images/bg-sky.webp`   | 水彩の星空（全面背景）                             | 1920×1280 / 約94KB |
-| `public/images/hero-pot.webp` | 星屑が渦巻く真鍮のシチュー鍋（入力画面の円形の窓） | 1280×853 / 約163KB |
+| ファイル                      | 内容                                                           | サイズ             |
+| ----------------------------- | -------------------------------------------------------------- | ------------------ |
+| `public/images/bg-sky.webp`   | 水彩の星空（全面背景）                                         | 1920×1280 / 約94KB |
+| `public/images/hero-pot.webp` | 星屑が渦巻く真鍮のシチュー鍋（入力画面の円形の窓）             | 1280×853 / 約163KB |
+| `public/favicon.svg`          | アイコンのマーク（藍の地に金の鍋・星屑の渦・三日月、ベクター） | —                  |
+| `public/icons/icon-512.png`   | アプリアイコン（承認済み原画からの書き出し）                   | 512×512 / 約135KB  |
+| `public/icons/icon-192.png`   | アプリアイコン（同上）                                         | 192×192 / 約34KB   |
+| `public/apple-touch-icon.png` | Apple touch icon（同上）                                       | 180×180 / 約31KB   |
 
 ## PWA（Issue #16、libra と同じ設計）
 
@@ -200,11 +204,18 @@ reduced-motion 側の指定も必ずセットで書く。
   theme_color は `#1D135B`（index.astro の theme-color と一致）、
   background_color は地色の最暗色 `#0D0B26`（night-950）、display は
   standalone、アイコンは #14 の `/icons/icon-192.png`・`icon-512.png`。
+  アイコンの purpose は `any` のみ（既知事項）：現在の原画は三日月・鍋が
+  maskable の安全域の外まで描かれているため、`maskable` を宣言すると
+  切り取られてしまう。maskable 版が要るなら余白を持たせた原画の作り直しが
+  先で、実機での見え方確認も未了。
 - **Service Worker**：`public/sw.js`（手書き）。ビルド成果物の全ファイルを
   install 時に precache する（全件取得できなければ install 自体を失敗させ、
   稼働中の旧版を壊さない all-or-nothing 方式）。キャッシュ名の版数は
-  成果物全体の内容ハッシュで、`scripts/generate-precache-manifest.mjs` が
-  `astro build` の後に dist/sw.js へ埋め込む（デプロイごとに必ず変わる）。
+  成果物の内容ハッシュで、`scripts/generate-precache-manifest.mjs` が
+  `astro build` の後に dist/sw.js へ埋め込む。ただし sitemap の XML と
+  robots.txt は precache 一覧にも版数計算にも含めない（オフライン不要な上、
+  sitemap はビルド時刻を含むため、同一内容の再ビルドで版数が変わって
+  全ユーザーが更新を踏む事故を防ぐ）。
   install 完了で `skipWaiting()`、activate で旧キャッシュ削除＋
   `clients.claim()`。ナビゲーションは network-first（3秒タイムアウト、
   失敗時はキャッシュ済みの `/`）、同一オリジンの GET は
@@ -221,7 +232,9 @@ reduced-motion 側の指定も必ずセットで書く。
 - **インストール案内**：`src/lib/install.ts`＋`src/components/InstallPrompt.tsx`。
   beforeinstallprompt は index.astro の `<head>` 内インラインスクリプトが
   描画より前に預かり、install.ts が引き取る。状態は
-  installed／waiting／prompt／manual の 4 値。案内は入力画面の下部に
+  installed／waiting／prompt／manual の 4 値。Chromium 系では
+  getInstalledRelatedApps でも既インストールを確認し、通常タブで開いた
+  既インストールの利用者に手順案内を出し続けない。案内は入力画面の下部に
   枠なしバンド（`.band-night`）で置き、煮込み・結果の流れには割り込まない。
   prompt 状態ではボタンから端末の確認画面を出し、manual 状態では
   プラットフォーム別（iOS／Mac Safari／デスクトップ Firefox／その他）の
@@ -229,7 +242,3 @@ reduced-motion 側の指定も必ずセットで書く。
   （localStorage の `stew:install-dismissed-at`）。
 - **オフライン**：初回訪問で precache が済めば、以降はオフラインでも
   入力画面から占い結果まで全て開ける（占い計算は元々クライアント側のみ）。
-  | `public/favicon.svg` | アイコンのマーク（藍の地に金の鍋・星屑の渦・三日月、ベクター） | — |
-  | `public/icons/icon-512.png` | アプリアイコン（承認済み原画からの書き出し） | 512×512 / 約135KB |
-  | `public/icons/icon-192.png` | アプリアイコン（同上） | 192×192 / 約34KB |
-  | `public/apple-touch-icon.png` | Apple touch icon（同上） | 180×180 / 約31KB |

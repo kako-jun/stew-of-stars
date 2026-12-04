@@ -6,7 +6,9 @@
 // 通常の addEventListener でも拾う）。
 // このイベントが無い環境(iOS Safari など)は、ページのボタンからインストールできないので手順を示す。
 // インストール済みかは「インストールした版で開いている(display-mode / iOS の navigator.standalone)」か
-// appinstalled が届いたことで判断する。
+// appinstalled が届いたことで判断する。ただし通常タブで開いている既インストールの利用者は
+// どちらの合図も無く、beforeinstallprompt も再送されないため manual(手順案内)に出続けてしまう。
+// Chromium 系に getInstalledRelatedApps があれば、init 時に非同期で確認して補う(S-3)。
 
 /** beforeinstallprompt のイベント(標準の型定義に無い) */
 export interface BeforeInstallPromptEvent extends Event {
@@ -18,6 +20,10 @@ declare global {
   interface Window {
     /** index.astro のインラインスクリプトが beforeinstallprompt を預ける場所 */
     __stewInstallPromptEvent?: BeforeInstallPromptEvent | null
+  }
+  interface Navigator {
+    /** Chromium 系のみ。インストール済みの関連アプリ（この PWA を含む）を返す */
+    getInstalledRelatedApps?: () => Promise<Array<{ platform?: string; id?: string; url?: string }>>
   }
 }
 
@@ -38,6 +44,8 @@ const INSTALLED_DISPLAY_MODES = ['standalone', 'minimal-ui']
 
 let deferred: BeforeInstallPromptEvent | null = null
 let installedNow = false
+/** getInstalledRelatedApps が「この PWA はインストール済み」と返したか（非同期に立つ） */
+let relatedAppsInstalled = false
 let waiting = false
 const listeners = new Set<() => void>()
 const notify = () => listeners.forEach((listener) => listener())
@@ -51,7 +59,7 @@ function openedAsInstalledApp(): boolean {
 }
 
 export function getInstallState(): InstallState {
-  if (installedNow || openedAsInstalledApp()) return 'installed'
+  if (installedNow || relatedAppsInstalled || openedAsInstalledApp()) return 'installed'
   if (waiting) return 'waiting'
   return deferred ? 'prompt' : 'manual'
 }
@@ -102,8 +110,32 @@ export async function promptInstall(): Promise<void> {
   }
 }
 
+/**
+ * getInstalledRelatedApps で「通常タブで開いているが実はインストール済み」を補う。
+ * API が無い・失敗した場合は何もしない（従来どおり manual / prompt の判断のまま）。
+ * 結果は relatedAppsInstalled に反映して購読者へ知らせる。dispose 後は結果を捨てる。
+ */
+function checkInstalledRelatedApps(isDisposed: () => boolean): void {
+  const getRelated = window.navigator.getInstalledRelatedApps
+  if (typeof getRelated !== 'function') return
+  getRelated.call(window.navigator).then(
+    (apps) => {
+      if (isDisposed()) return
+      // platform が 'webapp' のものがこの PWA 自身のインストールを指す
+      if (Array.isArray(apps) && apps.some((app) => app?.platform === 'webapp')) {
+        relatedAppsInstalled = true
+        notify()
+      }
+    },
+    () => {
+      // 取れなくても案内の出し方は変えない
+    }
+  )
+}
+
 /** 起動直後に 1 回呼ぶ。戻り値はテスト用の後始末(預かったイベントと状態も消す) */
 export function initInstallCapture(): () => void {
+  let disposed = false
   const takeStashed = () => {
     const stashed = window.__stewInstallPromptEvent
     if (stashed) {
@@ -130,15 +162,18 @@ export function initInstallCapture(): () => void {
   }
   // head のインラインスクリプトが既に預けている場合があるので、まず引き取る
   takeStashed()
+  checkInstalledRelatedApps(() => disposed)
   window.addEventListener(INSTALL_PROMPT_READY_EVENT, takeStashed)
   window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt)
   window.addEventListener('appinstalled', onInstalled)
   return () => {
+    disposed = true
     window.removeEventListener(INSTALL_PROMPT_READY_EVENT, takeStashed)
     window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt)
     window.removeEventListener('appinstalled', onInstalled)
     deferred = null
     installedNow = false
+    relatedAppsInstalled = false
     waiting = false
   }
 }

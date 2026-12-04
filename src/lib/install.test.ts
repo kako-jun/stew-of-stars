@@ -108,6 +108,54 @@ describe('promptInstall', () => {
   })
 })
 
+describe('getInstalledRelatedApps による既インストール検知（S-3）', () => {
+  afterEach(() => {
+    delete (window.navigator as { getInstalledRelatedApps?: unknown }).getInstalledRelatedApps
+  })
+
+  it('webapp がインストール済みと返れば、通常タブでも installed になる', async () => {
+    setNavigatorProp(
+      'getInstalledRelatedApps',
+      vi.fn().mockResolvedValue([{ platform: 'webapp', url: 'https://stew.llll-ll.com/' }])
+    )
+    init()
+    // 同期の初期状態は従来どおり manual（非同期の結果で installed に寄る）
+    expect(getInstallState()).toBe('manual')
+    await vi.waitFor(() => {
+      expect(getInstallState()).toBe('installed')
+    })
+  })
+
+  it('webapp 以外の関連アプリだけでは installed にしない', async () => {
+    setNavigatorProp(
+      'getInstalledRelatedApps',
+      vi.fn().mockResolvedValue([{ platform: 'play' }, { platform: 'windows' }])
+    )
+    init()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(getInstallState()).toBe('manual')
+  })
+
+  it('API が無い環境では従来どおり（manual のまま）', async () => {
+    expect(
+      (window.navigator as { getInstalledRelatedApps?: unknown }).getInstalledRelatedApps
+    ).toBeUndefined()
+    init()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(getInstallState()).toBe('manual')
+  })
+
+  it('API が reject しても従来どおり（manual のまま、例外にしない）', async () => {
+    setNavigatorProp(
+      'getInstalledRelatedApps',
+      vi.fn().mockRejectedValue(new Error('not allowed'))
+    )
+    init()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(getInstallState()).toBe('manual')
+  })
+})
+
 describe('getInstallGuide', () => {
   it('iPhone は ios', () => {
     setNavigatorProp(

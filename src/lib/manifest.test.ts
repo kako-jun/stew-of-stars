@@ -8,6 +8,7 @@ import {
   collectPrecacheUrls,
   computeCacheVersion,
   generatePrecacheManifest,
+  isPrecacheExcluded,
   renderServiceWorker,
   toPrecacheUrl,
 } from '../../scripts/generate-precache-manifest.mjs'
@@ -91,6 +92,16 @@ describe('generate-precache-manifest', () => {
     await writeFile(join(distDir, 'index.html'), '<html>top</html>')
     await mkdir(join(distDir, 'assets'), { recursive: true })
     await writeFile(join(distDir, 'assets/app.js'), 'console.log(1)')
+    // 実ビルドの dist に常にある、precache／版数から外すべきファイル群
+    await writeFile(join(distDir, 'robots.txt'), 'User-agent: *\n')
+    await writeFile(
+      join(distDir, 'sitemap-index.xml'),
+      '<sitemapindex><sitemap><lastmod>2026-01-01T00:00:00.000Z</lastmod></sitemap></sitemapindex>'
+    )
+    await writeFile(
+      join(distDir, 'sitemap-0.xml'),
+      '<urlset><url><lastmod>2026-01-01T00:00:00.000Z</lastmod></url></urlset>'
+    )
     await writeFile(
       join(distDir, 'sw.js'),
       "const CACHE_NAME = 'stew-__CACHE_VERSION__'\nconst PRECACHE_URLS = __PRECACHE_URLS__\n"
@@ -103,6 +114,30 @@ describe('generate-precache-manifest', () => {
   it('collectPrecacheUrls は sw.js 自身を除き、/ を含む', async () => {
     const urls = await collectPrecacheUrls(distDir)
     expect(urls).toEqual(['/', '/assets/app.js'])
+  })
+
+  it('sitemap の XML と robots.txt は precache 一覧からも版数からも外れる（S-1）', async () => {
+    expect(isPrecacheExcluded('robots.txt')).toBe(true)
+    expect(isPrecacheExcluded('sitemap.xml')).toBe(true)
+    expect(isPrecacheExcluded('sitemap-index.xml')).toBe(true)
+    expect(isPrecacheExcluded('sitemap-0.xml')).toBe(true)
+    expect(isPrecacheExcluded('index.html')).toBe(false)
+    expect(isPrecacheExcluded('assets/app.js')).toBe(false)
+
+    const urls = await collectPrecacheUrls(distDir)
+    expect(urls).not.toContain('/robots.txt')
+    expect(urls).not.toContain('/sitemap-index.xml')
+    expect(urls).not.toContain('/sitemap-0.xml')
+
+    // sitemap はビルド時刻（<lastmod>）を含む。内容が変わっても版数は変わらない
+    // （同一ソースの再ビルドで全ユーザーが更新を踏まないための要）
+    const v1 = await computeCacheVersion(distDir, urls)
+    await writeFile(
+      join(distDir, 'sitemap-0.xml'),
+      '<urlset><url><lastmod>2026-12-31T23:59:59.000Z</lastmod></url></urlset>'
+    )
+    await writeFile(join(distDir, 'robots.txt'), 'User-agent: *\nDisallow:\n')
+    expect(await computeCacheVersion(distDir, urls)).toBe(v1)
   })
 
   it('computeCacheVersion は内容が変われば変わる', async () => {

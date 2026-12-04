@@ -11,6 +11,7 @@ import { initInstallCapture } from './install'
 import {
   SW_UPDATE_STORAGE_KEY,
   createUpdateFlow,
+  hasFilledFormInput,
   hideUpdateOverlay,
   showUpdateOverlay,
   watchServiceWorkerUpdate,
@@ -37,6 +38,8 @@ export function initPwa(): void {
 
   const updateFlow = createUpdateFlow({
     getActiveElement: () => document.activeElement,
+    // 生年月日フォームに値が残っていれば、フォーカスが外れていても入力中として守る
+    hasFilledInput: () => hasFilledFormInput(),
     isCooking: isCookingNow,
     now: () => Date.now(),
     readLastUpdatedAt: () => {

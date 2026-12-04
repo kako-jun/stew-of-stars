@@ -5,8 +5,9 @@
 // 下の 2 つの定数はビルド時に書き換わるプレースホルダ値を持つ(このファイルは public/
 // 直下のソースで、実際に配信される dist/sw.js だけが置換後の値を持つ。
 // scripts/generate-precache-manifest.mjs がビルド後の dist/ を走査して両方を埋め込む)。
-// CACHE_VERSION は成果物全体の内容ハッシュなので、デプロイのたびに変わり、
-// 新しい版の SW が install → skipWaiting → activate で即座に置き換わる。
+// CACHE_VERSION は成果物（sitemap・robots.txt を除く）の内容ハッシュなので、
+// 実アセットが変われば変わり、新しい版の SW が install → skipWaiting → activate で
+// 即座に置き換わる（同一内容の再ビルドでは変わらない）。
 const CACHE_NAME = 'stew-__CACHE_VERSION__'
 const PRECACHE_URLS = __PRECACHE_URLS__
 // install の作業場所を本名(CACHE_NAME)とは別の一時名にする。万が一新旧の SW で
@@ -51,13 +52,20 @@ self.addEventListener('install', (event) => {
             // 配信側の設定次第では `/` 自体が何かにリダイレクトされる可能性があり、
             // redirected な Response をそのまま cache.put() すると、オフライン時に
             // それを返した際ブラウザが存在しないリダイレクト先を辿ろうとして失敗する。
-            // redirected なら本文だけを取り出して素の 200 レスポンスに作り直してから保存する
+            // redirected なら本文だけを取り出して素の 200 レスポンスに作り直してから保存する。
+            // その際、元のヘッダの content-length / content-encoding は落とす: blob() で
+            // 解凍済みの本文に圧縮時の長さ・符号化を名乗らせると、保存したレスポンスが壊れる
             const toStore = response.redirected
-              ? new Response(await response.blob(), {
-                  status: response.status,
-                  statusText: response.statusText,
-                  headers: response.headers,
-                })
+              ? await (async () => {
+                  const headers = new Headers(response.headers)
+                  headers.delete('content-length')
+                  headers.delete('content-encoding')
+                  return new Response(await response.blob(), {
+                    status: response.status,
+                    statusText: response.statusText,
+                    headers,
+                  })
+                })()
               : response
             await installingCache.put(url, toStore)
           })
@@ -86,15 +94,18 @@ self.addEventListener('install', (event) => {
 })
 
 self.addEventListener('activate', (event) => {
-  // 稼働中の CACHE_NAME 以外(前の版・残骸の "-installing" を含む)をすべて削除する
+  // 稼働中の CACHE_NAME 以外(前の版・残骸の "-installing" を含む)をすべて削除してから
+  // claim する。削除と claim を両方 waitUntil の中に入れ、activate の完了まで処理が
+  // 保証されるようにする（claim が削除より先に走って旧キャッシュを掴む順序にもしない）
   event.waitUntil(
-    caches
-      .keys()
-      .then((names) =>
-        Promise.all(names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name)))
+    (async () => {
+      const names = await caches.keys()
+      await Promise.all(
+        names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name))
       )
+      await self.clients.claim()
+    })()
   )
-  self.clients.claim()
 })
 
 self.addEventListener('message', (event) => {
@@ -105,11 +116,19 @@ self.addEventListener('message', (event) => {
   }
 })
 
-/** ms 経過したら reject するタイムアウト付き fetch。lie-fi(繋がっているのに極端に遅い)対策。 */
+/**
+ * ms 経過したら reject するタイムアウト付き fetch。lie-fi(繋がっているのに極端に遅い)対策。
+ * タイムアウト時は AbortController で裏側の fetch 自体も打ち切る（放置すると接続を
+ * 掴んだままになり、キャッシュへフォールバックした後も帯域を食い続けるため）。
+ */
 function fetchWithTimeout(request, timeoutMs) {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('fetch timeout')), timeoutMs)
-    fetch(request).then(
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      controller.abort()
+      reject(new Error('fetch timeout'))
+    }, timeoutMs)
+    fetch(request, { signal: controller.signal }).then(
       (response) => {
         clearTimeout(timer)
         resolve(response)
