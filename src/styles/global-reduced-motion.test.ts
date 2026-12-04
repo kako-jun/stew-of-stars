@@ -7,9 +7,21 @@ import { describe, expect, it } from 'vitest'
  *
  * 背景：Issue #10 で、animation を持つクラスが reduce ブロックに
  * 入っていない（＝分類漏れ）ことが静かに再発した。ここでは
- * 「animation / transition を持つセレクタは全て reduce ブロックで
- * 分類されていること」を CSS 本文から動的に列挙して検証し、
- * 新しいアニメーションが増えたときに分類漏れを検出できるようにする。
+ * 「モーションを持つセレクタは全て reduce ブロックで分類され、
+ * かつそのルールが実際にモーションを無効化していること」を
+ * CSS 本文から動的に列挙して検証し、新しいアニメーションが
+ * 増えたときに分類漏れを検出できるようにする。
+ *
+ * 列挙の対象はショートハンド（animation / transition）に加えて
+ * ロングハンド（animation-name / transition-property）も含む。
+ * ロングハンドで書かれたモーションも、reduce 側では
+ * ショートハンドの `animation: none` / `transition: none`
+ * （ショートハンドはロングハンドをリセットする）か、
+ * ロングハンド自体の `animation-name: none` /
+ * `transition-property: none` のどちらかで無効化されていればよい。
+ * 単に reduce ブロックに同名セレクタのルールが存在するだけでは
+ * 不十分で、無効化の宣言が無い（空のルールや別の宣言だけの
+ * ルールに弱められた）場合も検出する。
  */
 
 // jsdom 環境では import.meta.url が file スキームにならないため、実行時の cwd（リポジトリルート）から解決する
@@ -81,18 +93,50 @@ const outsideCss = css.slice(0, reduceStart) + css.slice(reduceClose + 1)
 const reduceRules = parseRules(reduceCss)
 const outsideRules = parseRules(outsideCss)
 
-/** animation（none 以外）または transition を宣言しているセレクタの一覧 */
-function motionSelectors(rules: Map<string, string>): string[] {
-  const selectors: string[] = []
-  for (const [selector, body] of rules) {
-    const hasAnimation = /(^|;)\s*animation\s*:\s*(?!none\b)[^;]+/.test(body)
-    const hasTransition = /(^|;)\s*transition\s*:\s*(?!none\b)[^;]+/.test(body)
-    if (hasAnimation || hasTransition) selectors.push(selector)
-  }
-  return selectors.sort()
+type MotionKind = 'animation' | 'transition'
+
+/**
+ * 宣言本文がその種別のモーションを（none 以外で）宣言しているか。
+ * ショートハンドとロングハンドの両方を見る：
+ * animation は `animation-name:`、transition は `transition-property:` でも
+ * モーションが始まるため、ショートハンドだけでは列挙漏れになる。
+ */
+function declaresMotion(body: string, kind: MotionKind): boolean {
+  const longhand = kind === 'animation' ? 'animation-name' : 'transition-property'
+  const hasShorthand = new RegExp(`(^|;)\\s*${kind}\\s*:\\s*(?!none\\b)[^;]+`).test(body)
+  const hasLonghand = new RegExp(`(^|;)\\s*${longhand}\\s*:\\s*(?!none\\b)[^;]+`).test(body)
+  return hasShorthand || hasLonghand
 }
 
-const animatedOutside = motionSelectors(outsideRules)
+/**
+ * 宣言本文がその種別のモーションを無効化しているか。
+ * ショートハンドの none はロングハンドもリセットするので、
+ * どちら側で書かれたモーションも `animation: none` /
+ * `transition: none` で止まる。逆にロングハンドの none
+ * （`animation-name: none` / `transition-property: none`）でも
+ * ショートハンド由来のモーションは止まるため、両形式を等価に扱う。
+ */
+function disablesMotion(body: string, kind: MotionKind): boolean {
+  const longhand = kind === 'animation' ? 'animation-name' : 'transition-property'
+  const shorthandNone = new RegExp(`(^|;)\\s*${kind}\\s*:\\s*none\\s*(;|$)`).test(body)
+  const longhandNone = new RegExp(`(^|;)\\s*${longhand}\\s*:\\s*none\\s*(;|$)`).test(body)
+  return shorthandNone || longhandNone
+}
+
+/** モーションを持つセレクタ -> 持っているモーションの種別、の Map */
+function motionKindsBySelector(rules: Map<string, string>): Map<string, Set<MotionKind>> {
+  const result = new Map<string, Set<MotionKind>>()
+  for (const [selector, body] of rules) {
+    const kinds = new Set<MotionKind>()
+    if (declaresMotion(body, 'animation')) kinds.add('animation')
+    if (declaresMotion(body, 'transition')) kinds.add('transition')
+    if (kinds.size > 0) result.set(selector, kinds)
+  }
+  return result
+}
+
+const outsideMotion = motionKindsBySelector(outsideRules)
+const animatedOutside = [...outsideMotion.keys()].sort()
 
 /*
  * 現在知られているモーション持ちセレクタの全量。
@@ -131,10 +175,22 @@ describe('global.css の prefers-reduced-motion 分類', () => {
     expect(reduceRules.size).toBeGreaterThan(0)
   })
 
-  it('M-02: animation / transition を持つ全セレクタが reduce ブロックで分類されている（動的列挙）', () => {
+  it('M-02: モーションを持つ全セレクタが reduce ブロックで分類され、実際に無効化されている（動的列挙）', () => {
     expect(animatedOutside.length).toBeGreaterThan(0)
     const unclassified = animatedOutside.filter((selector) => !reduceRules.has(selector))
     expect(unclassified).toEqual([])
+    // ルールが存在するだけでは不十分：種別ごとに無効化の宣言まで要求する。
+    // グループ化されたセレクタ（`.a, .b { animation: none; ... }`）は
+    // parseRules が個別エントリに展開するので、ここでも個別に検証できる。
+    const notDisabled: string[] = []
+    for (const [selector, kinds] of outsideMotion) {
+      const body = reduceRules.get(selector)
+      if (body === undefined) continue // 未分類は上の検証で報告済み
+      for (const kind of kinds) {
+        if (!disablesMotion(body, kind)) notDisabled.push(`${selector} (${kind})`)
+      }
+    }
+    expect(notDisabled).toEqual([])
   })
 
   it('M-03: 既知のモーション持ちセレクタが全て現行 CSS に存在する（クラス削除の検出）', () => {
