@@ -61,8 +61,10 @@ export interface PlacedStarPosition {
  * 候補を外→内の順に評価し、minDist が最大の候補を保持する
  * （同点では先に評価した＝外側の候補を保持する）。
  * minDist が MIN_SEPARATION 以上になった時点で打ち切る。
+ * 候補が空の場合は Error を投げる。
  */
 export function selectRadiusCandidate(candidates: RadiusCandidate[]): RadiusCandidate {
+  if (candidates.length === 0) throw new Error('selectRadiusCandidate: candidates が空です')
   let chosen: RadiusCandidate = { radius: candidates[0].radius, minDist: -1 }
   for (const candidate of candidates) {
     if (candidate.minDist > chosen.minDist) chosen = candidate
