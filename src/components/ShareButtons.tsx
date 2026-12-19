@@ -17,7 +17,7 @@ export default function ShareButtons({ birthData }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false)
 
   const shareUrl = typeof window !== 'undefined' ? generateShareUrl(birthData) : ''
-  const shareText = '私の四柱推命の結果をシェア！ | Stew of Stars'
+  const shareText = '私の四柱推命の結果をシェア！ | Stew of Stars #四柱推命 #占い'
 
   const handleCopyUrl = async () => {
     try {
