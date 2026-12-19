@@ -7,7 +7,7 @@ import { OrnamentDivider, ShareIcon } from './icons'
  */
 export default function SiteShareButtons() {
   const siteUrl = typeof window !== 'undefined' ? window.location.origin : ''
-  const shareText = 'Stew of Stars - 四柱推命で運命を占う | 無料占いサイト'
+  const shareText = 'Stew of Stars - 四柱推命で運命を占う | 無料占いサイト #四柱推命 #占い'
 
   const handleNativeShare = async () => {
     if (navigator.share) {
