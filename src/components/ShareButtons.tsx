@@ -34,6 +34,7 @@ export default function ShareButtons({ birthData }: ShareButtonsProps) {
       try {
         await navigator.share({
           title: shareText,
+          text: shareText,
           url: shareUrl,
         })
       } catch (err) {

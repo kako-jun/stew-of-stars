@@ -14,6 +14,7 @@ export default function SiteShareButtons() {
       try {
         await navigator.share({
           title: shareText,
+          text: shareText,
           url: siteUrl,
         })
       } catch (err) {
