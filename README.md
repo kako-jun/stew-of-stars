@@ -1,5 +1,10 @@
 # Stew of Stars
 
+<p>
+  <a href="https://nostalgic.llll-ll.com"><img src="https://api.nostalgic.llll-ll.com/visit?action=increment&id=github-0e29f6aa&format=image&theme=github" alt="Visitors" align="middle"></a>
+  <a href="https://nostalgic.llll-ll.com/yokoso"><img src="https://api.nostalgic.llll-ll.com/yokoso?action=get&id=github-0e29f6aa&format=image" alt="Welcome" align="middle"></a>
+</p>
+
 四柱推命（八字命学）をベースにした占いWebサイト。生年月日から命式を算出し、シチュー鍋に煮込まれるようなアニメーションで表示します。
 
 ## デモ
